@@ -2,7 +2,7 @@
 
 <h1 align="center">🛵 Carnet deux-roues pour Home Assistant</h1>
 
-<p align="center"><b>Kilomètres, entretien, assurance et dépenses de ton scooter, ta moto, ton vélo ou ta trottinette.</b></p>
+<p align="center"><b>Kilomètres, entretien, assurance, dépenses et position de ton scooter, ta moto, ton vélo ou ta trottinette.</b></p>
 
 <p align="center">
   <a href="https://github.com/Dujonkev/carnet-deux-roues/releases"><img src="https://img.shields.io/github/v/release/Dujonkev/carnet-deux-roues?label=version&color=0b5fa5" alt="Dernière version"></a>
@@ -18,7 +18,7 @@
 
 Tu sais quand tu as changé tes pneus ? Le carnet, oui. Il fait avancer le compteur avec un capteur de distance, calcule ce qu'il reste avant chaque entretien, et te donne une date probable selon ton rythme.
 
-100 % local, sans compte ni abonnement.
+Le carnet et la photo restent chez toi, sans compte ni abonnement. Seul le fond de plan est chargé depuis Internet, comme pour la carte de Home Assistant.
 
 ## 🚀 Installation
 
@@ -37,6 +37,19 @@ Ajoute-la une fois par deux-roues. Donne son nom, son type et son **kilométrage
 Choisis un **capteur de distance** (facultatif) : [Ma tournée](https://github.com/Dujonkev/ma-tournee), un traceur GPS, un compteur connecté… Un total comme un compteur du jour qui repart à zéro marchent tous les deux. Un bond de plus de 300 km entre deux relevés est ignoré, car c'est une erreur du capteur.
 
 Sans capteur, relève ton compteur de temps en temps dans **Relevé du compteur**. Fais-le aussi avec un capteur : un traceur GPS dérive un peu.
+
+## 📸 Photo, traceur et carte
+
+| Thème clair | Thème sombre |
+| :---: | :---: |
+| <img src="docs/position.png" alt="Photo, position et carte, thème clair" width="300"> | <img src="docs/position-nuit.png" alt="Photo, position et carte, thème sombre" width="300"> |
+
+Les deux sont facultatifs. Choisis-les à l'ajout, ou plus tard dans **Paramètres → Appareils et services → Carnet deux-roues → ⚙️**.
+
+- **Photo** : JPEG, PNG ou WebP. Elle est réduite, sa position GPS est effacée, et elle reste dans Home Assistant.
+- **Traceur** : une `person` ou un `device_tracker` (traceur GPS, balise, SmartTag…). La carte montre la position, le trajet des dernières 24 heures et un bouton **Y aller**. Sans photo, l'image du traceur est utilisée.
+
+La position est aussi fraîche que ton traceur : une balise peut avoir plusieurs heures de retard. Ne compte pas dessus comme antivol.
 
 ## 🔧 Les échéances
 
@@ -62,6 +75,8 @@ Le bouton **Fait** repart d'aujourd'hui et du kilométrage actuel. Pour une éch
 | `binary_sensor` **Entretien à prévoir** | Allumé dès qu'une échéance approche |
 | `sensor` **Dépenses de l'année** | Le total, avec les 20 dernières lignes du journal |
 | `sensor` **Batterie** | Si tu as choisi un capteur |
+| `sensor` **Position** | Si tu as choisi un traceur : la zone où il se trouve |
+| `image` **Photo** | Si tu as ajouté une photo |
 
 ## 📋 Carte fournie
 
@@ -75,7 +90,14 @@ Elle est chargée automatiquement. Sur ton tableau de bord : **Modifier → Ajou
 type: custom:carnet-deux-roues-card
 ```
 
-Avec plusieurs deux-roues, choisis le bon dans l'éditeur de la carte.
+Avec plusieurs deux-roues, choisis le bon dans l'éditeur de la carte. En YAML :
+
+| Option | Rôle | D'origine |
+| --- | --- | --- |
+| `device` | Le deux-roues à afficher | le premier |
+| `title` | Un autre nom | son nom |
+| `map` | `false` cache le plan, pas la position | `true` |
+| `navigation` | `google` ou `waze`, pour le bouton **Y aller** | `google` |
 
 ## 💶 Noter une dépense
 
@@ -111,8 +133,8 @@ Le carnet est un pense-bête : il ne remplace ni le manuel, ni un contrôle des 
 
 ## 🇬🇧 English
 
-A logbook for your scooter, motorbike, bicycle or kick scooter. The odometer can follow any distance sensor (total or daily counter). Reminders depend on distance, date, or both, with an expected date based on your riding pace, and a Done button. Default intervals are only starting points: check your vehicle's manual. Expenses, a dashboard card and a reminder blueprint are included. Fully local, configured from the UI, English and French.
+A logbook for your scooter, motorbike, bicycle or kick scooter. The odometer can follow any distance sensor (total or daily counter). Reminders depend on distance, date, or both, with an expected date based on your riding pace, and a Done button. Default intervals are only starting points: check your vehicle's manual. Add a photo and a tracker to see it on a map, with directions. Expenses, a dashboard card and a reminder blueprint are included. Data stays in Home Assistant (only map tiles are downloaded), configured from the UI, English and French.
 
 ## Licence
 
-[MIT](LICENSE). Projet personnel. L'illustration en haut de page a été créée avec Gemini ; les aperçus de la carte sont de vraies captures, avec des prénoms et des valeurs d'exemple.
+[MIT](LICENSE). Projet personnel. L'illustration en haut de page a été créée avec Gemini ; les aperçus de la carte sont de vraies captures, avec des valeurs et un lieu d'exemple. Fond de plan © les contributeurs d'OpenStreetMap.

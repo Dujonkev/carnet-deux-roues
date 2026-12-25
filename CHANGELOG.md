@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.1.0 (25 décembre 2026)
+
+- Photo du deux-roues, réduite et sans position GPS, ou image du traceur
+- Traceur : position, plan avec le trajet des dernières 24 heures, bouton « Y aller » (Google Maps ou Waze)
+- Nouveaux réglages de la carte : afficher le plan, choix de l'itinéraire
+
 ## 1.0.0 (25 décembre 2026)
 
 Première version.
