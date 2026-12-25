@@ -18,8 +18,8 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Ajoute un bouton par échéance."""
-    for key in entry.runtime_data.reminders:
-        async_add_entities([DoneButton(entry.runtime_data, key, "done")], config_subentry_id=key)
+    vehicle = entry.runtime_data
+    async_add_entities(DoneButton(vehicle, key, "done") for key in vehicle.reminders)
 
 
 class DoneButton(ReminderEntity, ButtonEntity):

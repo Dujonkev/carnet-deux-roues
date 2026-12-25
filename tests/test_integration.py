@@ -131,3 +131,16 @@ async def test_number_options_diagnostics(hass: HomeAssistant, entry) -> None:
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert await hass.config_entries.async_remove(entry.entry_id)
+
+
+async def test_deleted_reminder_disappears(hass: HomeAssistant, entry) -> None:
+    """Supprimer une échéance retire son capteur et son bouton, pas les autres."""
+    tyres = next(s for s in entry.subentries.values() if s.title == "Pneus")
+    sensor, button = _id(hass, entry, "Pneus", "reminder"), _id(hass, entry, "Pneus", "done")
+    assert sensor and button
+    hass.config_entries.async_remove_subentry(entry, tyres.subentry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    assert registry.async_get(sensor) is None
+    assert registry.async_get(button) is None
+    assert hass.states.get(_id(hass, entry, "Freins", "reminder")).state == "ok"

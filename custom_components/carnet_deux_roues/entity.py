@@ -33,6 +33,7 @@ class CarnetEntity(Entity):
 
     async def async_added_to_hass(self) -> None:
         """S'abonne au carnet."""
+        self.vehicle.unique_ids.add(self.unique_id)
         self.async_on_remove(self.vehicle.async_listen(self.async_write_ha_state))
 
 

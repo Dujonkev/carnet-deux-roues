@@ -66,6 +66,7 @@ class Vehicle:
         self.reminders: dict[str, Reminder] = {}
         # Dernière fois saisie à la main, telle qu'elle était au démarrage du carnet.
         self._typed: dict[str, list] = {}
+        self.unique_ids: set[str] = set()
         self._store = store_for(hass, entry.entry_id)
         self._listeners: list[Callable[[], None]] = []
 

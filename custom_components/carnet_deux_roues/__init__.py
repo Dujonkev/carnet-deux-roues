@@ -5,7 +5,11 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    entity_registry as er,
+)
 from homeassistant.helpers.typing import ConfigType
 import voluptuous as vol
 
@@ -62,8 +66,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: CarnetConfigEntry) -> bo
     await vehicle.async_start()
     entry.runtime_data = vehicle
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _remove_deleted_reminders(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
+
+
+def _remove_deleted_reminders(hass: HomeAssistant, entry: CarnetConfigEntry) -> None:
+    """Retire les entités d'une échéance supprimée ou d'un capteur qui n'est plus choisi."""
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.unique_id not in entry.runtime_data.unique_ids:
+            registry.async_remove(entity.entity_id)
 
 
 async def _async_reload(hass: HomeAssistant, entry: CarnetConfigEntry) -> None:

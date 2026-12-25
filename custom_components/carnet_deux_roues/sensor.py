@@ -108,8 +108,8 @@ async def async_setup_entry(
     async_add_entities(
         CarnetSensor(vehicle, item, currency) for item in SENSORS if item.exists(vehicle)
     )
-    for key in vehicle.reminders:
-        async_add_entities([ReminderSensor(vehicle, key, "reminder")], config_subentry_id=key)
+    # Sans sous-entrée : un appareil n'appartient qu'à une seule, et toutes partagent le deux-roues.
+    async_add_entities(ReminderSensor(vehicle, key, "reminder") for key in vehicle.reminders)
 
 
 class CarnetSensor(CarnetEntity, SensorEntity):
