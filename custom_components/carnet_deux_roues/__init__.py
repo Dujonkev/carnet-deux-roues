@@ -13,8 +13,9 @@ from homeassistant.helpers import (
 from homeassistant.helpers.typing import ConfigType
 import voluptuous as vol
 
-from .const import CONF_PHOTO, DOMAIN, PLATFORMS, SERVICE_ADD_NOTE
+from .const import CONF_PHOTO, DOMAIN, PLATFORMS, SERVICE_ADD_DISTANCE, SERVICE_ADD_NOTE
 from .frontend import async_register_card
+from .model import MAX_JUMP
 from .photo import async_delete_photo
 from .vehicle import Vehicle, store_for
 
@@ -22,6 +23,14 @@ type CarnetConfigEntry = ConfigEntry[Vehicle]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+ADD_DISTANCE_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+        vol.Required("distance"): vol.All(
+            vol.Coerce(float), vol.Range(min=0, min_included=False, max=MAX_JUMP)
+        ),
+    }
+)
 ADD_NOTE_SCHEMA = vol.Schema(
     {
         vol.Required("device_id"): cv.string,
@@ -48,6 +57,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         )
         vehicle.changed()
 
+    @callback
+    def add_distance(call: ServiceCall) -> None:
+        vehicle = _vehicle(hass, call.data["device_id"])
+        # Un capteur de distance choisi compte déjà les mêmes kilomètres.
+        if vehicle.source:
+            return
+        vehicle.book.ride(call.data["distance"], vehicle.today)
+        vehicle.changed()
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_ADD_DISTANCE, add_distance, schema=ADD_DISTANCE_SCHEMA
+    )
     hass.services.async_register(DOMAIN, SERVICE_ADD_NOTE, add_note, schema=ADD_NOTE_SCHEMA)
     return True
 

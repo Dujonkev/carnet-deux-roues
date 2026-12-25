@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.2.0 (25 décembre 2026)
+
+- Fonctionne avec Ma tournée (1.10 ou plus récente) : choisis le scooter dans Ma tournée, ses kilomètres vont dans le bon carnet
+- Nouvelle action `carnet_deux_roues.add_distance`
+
 ## 1.1.0 (25 décembre 2026)
 
 - Photo du deux-roues, réduite et sans position GPS, ou image du traceur

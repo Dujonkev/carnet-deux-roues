@@ -1,3 +1,20 @@
+add_distance:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: carnet_deux_roues
+    distance:
+      required: true
+      example: 4.2
+      selector:
+        number:
+          min: 0.01
+          max: 300
+          step: any
+          unit_of_measurement: km
+          mode: box
 add_note:
   fields:
     device_id:

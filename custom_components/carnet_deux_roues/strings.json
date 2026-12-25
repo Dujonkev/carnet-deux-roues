@@ -173,6 +173,20 @@
     }
   },
   "services": {
+    "add_distance": {
+      "name": "Add distance",
+      "description": "Moves the odometer forward. Ignored if the vehicle has a distance sensor.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The logbook to update."
+        },
+        "distance": {
+          "name": "Distance",
+          "description": "Distance ridden, in kilometres."
+        }
+      }
+    },
     "add_note": {
       "name": "Add an expense or a note",
       "description": "Adds a line to the vehicle's log.",

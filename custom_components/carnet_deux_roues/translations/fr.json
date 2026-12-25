@@ -173,6 +173,20 @@
     }
   },
   "services": {
+    "add_distance": {
+      "name": "Ajouter des kilomètres",
+      "description": "Fait avancer le compteur. Sans effet si le deux-roues a un capteur de distance.",
+      "fields": {
+        "device_id": {
+          "name": "Deux-roues",
+          "description": "Le carnet à compléter."
+        },
+        "distance": {
+          "name": "Distance",
+          "description": "Distance roulée, en kilomètres."
+        }
+      }
+    },
     "add_note": {
       "name": "Ajouter une dépense ou une note",
       "description": "Ajoute une ligne au journal du deux-roues.",

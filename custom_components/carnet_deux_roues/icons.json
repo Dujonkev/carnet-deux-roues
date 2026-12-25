@@ -52,6 +52,9 @@
     }
   },
   "services": {
+    "add_distance": {
+      "service": "mdi:map-marker-plus"
+    },
     "add_note": {
       "service": "mdi:notebook-plus"
     }

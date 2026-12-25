@@ -10,6 +10,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from PIL import Image
 import pytest
+import voluptuous as vol
 
 from custom_components.carnet_deux_roues.const import DOMAIN
 from custom_components.carnet_deux_roues.diagnostics import async_get_config_entry_diagnostics
@@ -222,3 +223,22 @@ async def test_tracker(hass: HomeAssistant, entry) -> None:
     hass.states.async_set("person.scooter", "unavailable")
     await hass.async_block_till_done()
     assert hass.states.get("sensor.vs1_position").state == "unknown"
+
+
+async def test_add_distance(hass: HomeAssistant, entry) -> None:
+    """L'action avance le compteur, sauf si un capteur s'en charge déjà."""
+    device = er.async_get(hass).async_get("sensor.vs1_kilometrage").device_id
+
+    async def ride(distance):
+        await hass.services.async_call(
+            DOMAIN, "add_distance", {"device_id": device, "distance": distance}, blocking=True
+        )
+
+    await ride(4.2)
+    assert float(hass.states.get("sensor.vs1_kilometrage").state) == 10000
+    await _options(hass, entry, {"kind": "electric"})
+    await ride(4.2)
+    assert float(hass.states.get("sensor.vs1_kilometrage").state) == 10004.2
+    assert float(hass.states.get("sensor.vs1_kilometres_ce_mois_ci").state) == 4.2
+    with pytest.raises(vol.Invalid):
+        await ride(5000)

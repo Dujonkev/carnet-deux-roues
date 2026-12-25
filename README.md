@@ -36,6 +36,10 @@ Ajoute-la une fois par deux-roues. Donne son nom, son type et son **kilométrage
 
 Choisis un **capteur de distance** (facultatif) : [Ma tournée](https://github.com/Dujonkev/ma-tournee), un traceur GPS, un compteur connecté… Un total comme un compteur du jour qui repart à zéro marchent tous les deux. Un bond de plus de 300 km entre deux relevés est ignoré, car c'est une erreur du capteur.
 
+### Avec Ma tournée
+
+À partir de [Ma tournée](https://github.com/Dujonkev/ma-tournee) 1.10, rien à brancher : donne un **traceur** à chaque deux-roues, laisse **Capteur de distance** vide, puis choisis le scooter du jour avec **Deux-roues utilisé** dans Ma tournée. Les kilomètres des tournées et des trajets vont dans le carnet de ce scooter, et pas dans les autres.
+
 Sans capteur, relève ton compteur de temps en temps dans **Relevé du compteur**. Fais-le aussi avec un capteur : un traceur GPS dérive un peu.
 
 ## 📸 Photo, traceur et carte
@@ -110,6 +114,17 @@ data:
   text: Pneu arrière
   kind: repair # repair, energy, gear ou other
   cost: 62.90
+```
+
+## ➕ Ajouter des kilomètres
+
+Pour une automatisation. Sans effet si le deux-roues a un capteur de distance, pour ne pas compter deux fois.
+
+```yaml
+action: carnet_deux_roues.add_distance
+data:
+  device_id: ton_deux_roues
+  distance: 4.2 # km
 ```
 
 ## 🔔 Être prévenu
