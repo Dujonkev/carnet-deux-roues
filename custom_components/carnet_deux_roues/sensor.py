@@ -94,6 +94,12 @@ SENSORS = (
         value=lambda vehicle: vehicle.battery,
         exists=lambda vehicle: vehicle.battery_sensor is not None,
     ),
+    CarnetSensorDescription(
+        key="location",
+        value=lambda vehicle: vehicle.location,
+        exists=lambda vehicle: vehicle.tracker is not None,
+        attributes=lambda vehicle: {"tracker": vehicle.tracker},
+    ),
 )
 
 

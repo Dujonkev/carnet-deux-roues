@@ -9,27 +9,42 @@
           "kind": "Type",
           "odometer": "Kilométrage actuel",
           "distance_sensor": "Capteur de distance",
-          "battery_sensor": "Batterie du deux-roues"
+          "battery_sensor": "Batterie du deux-roues",
+          "tracker": "Traceur",
+          "photo": "Photo"
         },
         "data_description": {
-          "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul."
+          "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul.",
+          "tracker": "Facultatif. Une personne ou un traceur (GPS, balise) montre où il se trouve sur une carte. Son image est utilisée si tu n'ajoutes pas de photo.",
+          "photo": "Facultatif. JPEG, PNG ou WebP. Elle est réduite et sa position GPS est effacée."
         }
       }
+    },
+    "error": {
+      "bad_photo": "Cette image ne peut pas être lue. Utilise un fichier JPEG, PNG ou WebP."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Capteurs",
+        "title": "Réglages",
         "data": {
           "kind": "Type",
           "distance_sensor": "Capteur de distance",
-          "battery_sensor": "Batterie du deux-roues"
+          "battery_sensor": "Batterie du deux-roues",
+          "tracker": "Traceur",
+          "photo": "Photo",
+          "remove_photo": "Retirer la photo"
         },
         "data_description": {
-          "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul."
+          "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul.",
+          "tracker": "Facultatif. Une personne ou un traceur (GPS, balise) montre où il se trouve sur une carte. Son image est utilisée si tu n'ajoutes pas de photo.",
+          "photo": "Laisse vide pour garder la photo actuelle."
         }
       }
+    },
+    "error": {
+      "bad_photo": "Cette image ne peut pas être lue. Utilise un fichier JPEG, PNG ou WebP."
     }
   },
   "config_subentries": {
@@ -127,6 +142,13 @@
           "soon": "À prévoir",
           "overdue": "Dépassé"
         }
+      },
+      "location": {
+        "name": "Position",
+        "state": {
+          "home": "Maison",
+          "not_home": "Absent"
+        }
       }
     },
     "binary_sensor": {
@@ -142,6 +164,11 @@
     "number": {
       "set_odometer": {
         "name": "Relevé du compteur"
+      }
+    },
+    "image": {
+      "photo": {
+        "name": "Photo"
       }
     }
   },

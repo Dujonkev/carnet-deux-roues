@@ -22,6 +22,9 @@
           "soon": "mdi:clock-alert-outline",
           "overdue": "mdi:alert-circle"
         }
+      },
+      "location": {
+        "default": "mdi:map-marker"
       }
     },
     "button": {
@@ -40,6 +43,11 @@
         "state": {
           "on": "mdi:wrench"
         }
+      }
+    },
+    "image": {
+      "photo": {
+        "default": "mdi:image"
       }
     }
   },

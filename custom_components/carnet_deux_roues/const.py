@@ -5,7 +5,13 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "carnet_deux_roues"
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.NUMBER, Platform.SENSOR]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.IMAGE,
+    Platform.NUMBER,
+    Platform.SENSOR,
+]
 
 SUBENTRY_REMINDER = "reminder"
 
@@ -13,6 +19,9 @@ CONF_KIND = "kind"
 CONF_ODOMETER = "odometer"
 CONF_SOURCE = "distance_sensor"
 CONF_BATTERY = "battery_sensor"
+CONF_TRACKER = "tracker"
+CONF_PHOTO = "photo"
+CONF_REMOVE_PHOTO = "remove_photo"
 CONF_EVERY_KM = "every_km"
 CONF_EVERY_MONTHS = "every_months"
 CONF_LAST_KM = "last_km"

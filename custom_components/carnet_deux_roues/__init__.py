@@ -13,8 +13,9 @@ from homeassistant.helpers import (
 from homeassistant.helpers.typing import ConfigType
 import voluptuous as vol
 
-from .const import DOMAIN, PLATFORMS, SERVICE_ADD_NOTE
+from .const import CONF_PHOTO, DOMAIN, PLATFORMS, SERVICE_ADD_NOTE
 from .frontend import async_register_card
+from .photo import async_delete_photo
 from .vehicle import Vehicle, store_for
 
 type CarnetConfigEntry = ConfigEntry[Vehicle]
@@ -94,3 +95,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: CarnetConfigEntry) -> b
 async def async_remove_entry(hass: HomeAssistant, entry: CarnetConfigEntry) -> None:
     """Efface le carnet."""
     await store_for(hass, entry.entry_id).async_remove()
+    await async_delete_photo(hass, entry.options.get(CONF_PHOTO))

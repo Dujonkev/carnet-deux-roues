@@ -9,27 +9,42 @@
           "kind": "Type",
           "odometer": "Current odometer",
           "distance_sensor": "Distance sensor",
-          "battery_sensor": "Vehicle battery"
+          "battery_sensor": "Vehicle battery",
+          "tracker": "Tracker",
+          "photo": "Photo"
         },
         "data_description": {
-          "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically."
+          "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically.",
+          "tracker": "Optional. A person or a tracker (GPS, tag) shows where it is on a map. Its picture is used if you add no photo.",
+          "photo": "Optional. JPEG, PNG or WebP. It is resized and its location data is removed."
         }
       }
+    },
+    "error": {
+      "bad_photo": "This image cannot be read. Use a JPEG, PNG or WebP file."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Sensors",
+        "title": "Settings",
         "data": {
           "kind": "Type",
           "distance_sensor": "Distance sensor",
-          "battery_sensor": "Vehicle battery"
+          "battery_sensor": "Vehicle battery",
+          "tracker": "Tracker",
+          "photo": "Photo",
+          "remove_photo": "Remove the photo"
         },
         "data_description": {
-          "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically."
+          "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically.",
+          "tracker": "Optional. A person or a tracker (GPS, tag) shows where it is on a map. Its picture is used if you add no photo.",
+          "photo": "Leave empty to keep the current photo."
         }
       }
+    },
+    "error": {
+      "bad_photo": "This image cannot be read. Use a JPEG, PNG or WebP file."
     }
   },
   "config_subentries": {
@@ -127,6 +142,13 @@
           "soon": "Due soon",
           "overdue": "Overdue"
         }
+      },
+      "location": {
+        "name": "Location",
+        "state": {
+          "home": "Home",
+          "not_home": "Away"
+        }
       }
     },
     "binary_sensor": {
@@ -142,6 +164,11 @@
     "number": {
       "set_odometer": {
         "name": "Odometer reading"
+      }
+    },
+    "image": {
+      "photo": {
+        "name": "Photo"
       }
     }
   },

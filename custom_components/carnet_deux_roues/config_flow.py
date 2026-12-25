@@ -14,7 +14,7 @@ from homeassistant.config_entries import (
     SubentryFlowResult,
 )
 from homeassistant.const import CONF_NAME
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
@@ -27,7 +27,10 @@ from .const import (
     CONF_LAST_DATE,
     CONF_LAST_KM,
     CONF_ODOMETER,
+    CONF_PHOTO,
+    CONF_REMOVE_PHOTO,
     CONF_SOURCE,
+    CONF_TRACKER,
     CONF_WARN_DAYS,
     CONF_WARN_KM,
     DEFAULT_WARN_DAYS,
@@ -38,6 +41,7 @@ from .const import (
     KIND_FUEL,
     SUBENTRY_REMINDER,
 )
+from .photo import BadPhoto, async_delete_photo, async_save_photo
 
 # Valeurs de départ (km, mois), à remplacer par celles du manuel.
 PRESETS: dict[str, tuple[tuple[str, str, int, int], ...]] = {
@@ -82,6 +86,12 @@ SOURCES: dict[vol.Marker, Any] = {
     vol.Optional(CONF_BATTERY): selector.EntitySelector(
         selector.EntitySelectorConfig(domain="sensor", device_class="battery")
     ),
+    vol.Optional(CONF_TRACKER): selector.EntitySelector(
+        selector.EntitySelectorConfig(domain=["person", "device_tracker"])
+    ),
+    vol.Optional(CONF_PHOTO): selector.FileSelector(
+        selector.FileSelectorConfig(accept="image/jpeg,image/png,image/webp")
+    ),
 }
 REMINDER_FIELDS: dict[vol.Marker, Any] = {
     vol.Required(CONF_NAME): selector.TextSelector(),
@@ -94,6 +104,15 @@ REMINDER_FIELDS: dict[vol.Marker, Any] = {
 }
 
 
+async def _keep_photo(hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
+    """Remplace l'envoi par la photo enregistrée, ou renvoie l'erreur à afficher."""
+    try:
+        values[CONF_PHOTO] = await async_save_photo(hass, values.pop(CONF_PHOTO))
+    except (BadPhoto, ValueError):
+        return {CONF_PHOTO: "bad_photo"}
+    return {}
+
+
 class CarnetConfigFlow(ConfigFlow, domain=DOMAIN):
     """Ajout d'un deux-roues."""
 
@@ -101,7 +120,10 @@ class CarnetConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Nom, compteur et capteurs ; les échéances habituelles sont créées d'office."""
-        if user_input is not None:
+        errors: dict[str, str] = {}
+        if user_input is not None and CONF_PHOTO in user_input:
+            errors = await _keep_photo(self.hass, user_input)
+        if user_input is not None and not errors:
             odometer = user_input.pop(CONF_ODOMETER)
             name = user_input.pop(CONF_NAME)
             french = self.hass.config.language.startswith("fr")
@@ -129,14 +151,18 @@ class CarnetConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_NAME, default="Scooter"): selector.TextSelector(),
-                    vol.Required(CONF_KIND, default=KIND_ELECTRIC): KIND,
-                    vol.Required(CONF_ODOMETER, default=0): _number(999999, "km"),
-                    **SOURCES,
-                }
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema(
+                    {
+                        vol.Required(CONF_NAME, default="Scooter"): selector.TextSelector(),
+                        vol.Required(CONF_KIND, default=KIND_ELECTRIC): KIND,
+                        vol.Required(CONF_ODOMETER, default=0): _number(999999, "km"),
+                        **SOURCES,
+                    }
+                ),
+                user_input,
             ),
+            errors=errors,
         )
 
     @staticmethod
@@ -159,13 +185,27 @@ class CarnetOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Un seul écran."""
+        old = self.config_entry.options.get(CONF_PHOTO)
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            remove = user_input.pop(CONF_REMOVE_PHOTO, False)
+            if CONF_PHOTO in user_input:
+                errors = await _keep_photo(self.hass, user_input)
+            elif old and not remove:
+                user_input[CONF_PHOTO] = old
+            if not errors:
+                if user_input.get(CONF_PHOTO) != old:
+                    await async_delete_photo(self.hass, old)
+                return self.async_create_entry(data=user_input)
+        fields: dict[vol.Marker, Any] = {vol.Required(CONF_KIND): KIND, **SOURCES}
+        if old:
+            fields[vol.Optional(CONF_REMOVE_PHOTO, default=False)] = selector.BooleanSelector()
+        shown = dict(user_input or self.config_entry.options)
+        shown.pop(CONF_PHOTO, None)
         return self.async_show_form(
             step_id="init",
-            data_schema=self.add_suggested_values_to_schema(
-                vol.Schema({vol.Required(CONF_KIND): KIND, **SOURCES}), self.config_entry.options
-            ),
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), shown),
+            errors=errors,
         )
 
 

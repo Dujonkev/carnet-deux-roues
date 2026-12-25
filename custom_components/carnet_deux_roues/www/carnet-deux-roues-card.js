@@ -133,7 +133,7 @@ class DjCard extends HTMLElement {
 
   _refresh(force) {
     if (!this._hass) return;
-    const sig = this._all?.map((e) => { const s = this._hass.states[e.entity_id]; return s ? s.state + s.last_updated : ""; }).join("|") + this._hass.language;
+    const sig = this._all?.map((e) => { const s = this._hass.states[e.entity_id]; return s ? s.state + s.last_updated : ""; }).join("|") + this._hass.language + (this.extra?.() || "");
     if (!force && sig === this._sig) return;
     this._sig = sig;
     // Une saisie en cours survit au nouveau rendu.
@@ -228,23 +228,83 @@ class CarnetCard extends DjCard {
     month: ["ce mois-ci", "this month"], avg: ["par jour", "per day"], cost: ["cette année", "this year"], bat: ["batterie", "battery"],
     dues: ["Échéances", "Reminders"], left: ["reste", "left:"], late: ["dépassé de", "overdue by"], around: ["vers le", "around"], done: ["Fait", "Done"], sure: ["Sûr ?", "Sure?"],
     log: ["Journal", "Log"], add: ["Ajouter", "Add"], what: ["Pneu arrière, recharge…", "Rear tyre, charging…"], price: ["Prix", "Cost"], days: ["j", "d"], none: ["Rien pour l'instant.", "Nothing yet."], fine: ["Tout est à jour", "All up to date"], todo: ["à prévoir", "due"],
+    pos: ["Position", "Location"], go: ["Y aller", "Directions"], away: ["Absent", "Away"], home: ["Maison", "Home"], lost: ["Position inconnue", "Location unknown"],
   };
   static css = `.due{display:grid;grid-template-columns:40px 1fr auto;gap:10px 12px;align-items:center;padding:12px;border-radius:16px;background:var(--secondary-background-color,rgba(127,127,127,.1))}
 .due .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:var(--ic);background:color-mix(in srgb,var(--a) 14%,transparent)}.due b{display:block;font-size:15.5px;font-weight:650}.due small{font-size:13px;color:var(--secondary-text-color)}
 .due .btn{flex:none;min-width:70px;min-height:44px;background:var(--card-background-color,#fff)}.due .bar{grid-column:1/-1;height:6px}.due.soon .ic{color:var(--warning-color,#c77700)}.due.overdue .ic{color:var(--error-color,#d33)}.due.overdue .bar i{background:var(--error-color,#d33)}
-.form{display:flex;gap:8px;flex-wrap:wrap}#quoi{flex:1 1 100%}#cout{flex:1 1 84px}.form .btn{flex:0 0 auto}.tiles{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}.tile b{font-size:15.5px;overflow-wrap:normal}.big small{font-size:20px;font-weight:600;opacity:.85}.soft{color:var(--secondary-text-color);font-size:14px}`;
+.form{display:flex;gap:8px;flex-wrap:wrap}#quoi{flex:1 1 100%}#cout{flex:1 1 84px}.form .btn{flex:0 0 auto}.tiles{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}.tile b{font-size:15.5px;overflow-wrap:normal}.big small{font-size:20px;font-weight:600;opacity:.85}.photo{display:block;width:calc(100% + 36px);margin:-18px -18px 0;height:200px;object-fit:cover}.lieu{display:flex;gap:10px;align-items:center}.lieu>button{flex:1;min-width:0;display:flex;gap:10px;align-items:center;min-height:46px}.lieu button ha-icon{color:var(--ic)}.lieu b{display:block;font-size:15.5px}.lieu small{font-size:13px;color:var(--secondary-text-color)}.lieu .btn{flex:none;text-decoration:none}
+::slotted([slot=carte]){display:block;border-radius:16px;overflow:hidden;--ha-card-border-width:0;--ha-card-border-radius:16px;--ha-card-box-shadow:none;isolation:isolate}
+.soft{color:var(--secondary-text-color);font-size:14px}`;
+
+  static getConfigForm() {
+    const fr = (document.querySelector("home-assistant")?.hass?.language || "fr").startsWith("fr");
+    const labels = { title: ["Titre", "Title"], device: ["Deux-roues", "Vehicle"], map: ["Afficher la carte", "Show the map"], navigation: ["Itinéraire avec", "Directions with"] };
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+        { name: "device", selector: { device: { integration: this.platform } } },
+        { name: "map", default: true, selector: { boolean: {} } },
+        { name: "navigation", default: "google", selector: { select: { mode: "dropdown", options: [{ value: "google", label: "Google Maps" }, { value: "waze", label: "Waze" }] } } },
+      ],
+      computeLabel: (field) => labels[field.name]?.[fr ? 0 : 1] ?? field.name,
+    };
+  }
+
+  /* Le traceur appartient à une autre intégration : son identifiant est dans le capteur Position. */
+  get tracker() { return this._hass.states[this.attr("sensor.location", "tracker")]; }
+  extra() { const s = this.tracker; return s ? s.state + s.last_updated : ""; }
+  get photo() {
+    const url = this.st("image.photo")?.attributes.entity_picture || this.tracker?.attributes.entity_picture;
+    return url && (this._hass.hassUrl ? this._hass.hassUrl(url) : url);
+  }
+
+  set hass(hass) { super.hass = hass; if (this._leaflet) this._leaflet.hass = hass; }
+  get hass() { return this._hass; }
+
+  /* La carte vit hors du rendu (dans un slot) : elle garde son zoom quand le reste se met à jour. */
+  after() {
+    const id = this._config.map === false ? null : this.tracker?.attributes.latitude != null ? this.tracker.entity_id : null;
+    if (id === this._mapFor) return;
+    this._mapFor = id;
+    this._leaflet = null;
+    this.querySelector("[slot=carte]")?.remove();
+    if (!id || !window.loadCardHelpers) return;
+    window.loadCardHelpers().then((helpers) => {
+      if (this._mapFor !== id) return;
+      const box = document.createElement("div");
+      box.slot = "carte";
+      this._leaflet = helpers.createCardElement({ type: "map", entities: [{ entity: id }], hours_to_show: 24, default_zoom: 16, aspect_ratio: "2:1" });
+      this._leaflet.hass = this._hass;
+      box.append(this._leaflet);
+      this.append(box);
+    });
+  }
+
+  _where() {
+    const s = this.tracker;
+    if (!this.id("sensor.location")) return "";
+    const a = s?.attributes || {}, seen = s && !BAD.has(s.state);
+    const name = !seen ? this.t("lost") : s.state === "home" ? this.t("home") : s.state === "not_home" ? this.t("away") : s.state;
+    const at = `${a.latitude},${a.longitude}`;
+    const url = this._config.navigation === "waze" ? `https://waze.com/ul?ll=${at}&navigate=yes` : `https://www.google.com/maps/dir/?api=1&destination=${at}`;
+    return `<div class="h"><span>${esc(this.t("pos"))}</span></div>
+      <div class="lieu"><button data-more="${esc(s?.entity_id)}">${icon("map-marker")}<span><b>${esc(name)}</b>${seen ? `<small>${esc(this.ago(s.last_updated))}</small>` : ""}</span></button>
+      ${a.latitude != null ? `<a class="btn main" href="${esc(url)}" target="_blank" rel="noreferrer">${icon("navigation-variant")}<span>${esc(this.t("go"))}</span></a>` : ""}</div><slot name="carte"></slot>`;
+  }
 
   body() {
+    const photo = this.photo;
     const device = this._hass.devices?.[this._device], km = this.num("sensor.odometer"), cost = this.st("sensor.year_cost");
     const money = (n) => Number(n).toLocaleString(this.fr ? "fr-FR" : "en-GB", { style: "currency", currency: cost?.attributes.unit_of_measurement || "EUR", maximumFractionDigits: n % 1 ? 2 : 0 });
     const dues = this._all.filter((e) => e.translation_key === "reminder" && this._hass.states[e.entity_id]).map((e) => this._hass.states[e.entity_id]).sort((x, y) => (y.attributes.wear || 0) - (x.attributes.wear || 0));
     const late = dues.filter((s) => s.state !== "ok").length, log = cost?.attributes.log || [], battery = this.num("sensor.battery");
-    return `<div class="hero"><div class="top"><ha-icon icon="mdi:moped" style="--mdc-icon-size:40px"></ha-icon><div class="grow"><div class="name">${esc(this._config.title || device?.name_by_user || device?.name || "Scooter")}</div><div class="sub">${esc(late ? `${late} ${this.t("todo")}` : this.t("fine"))}</div></div>
+    return `<div class="hero">${photo ? `<img class="photo" src="${esc(photo)}" alt="">` : ""}<div class="top">${photo ? "" : `<ha-icon icon="mdi:moped" style="--mdc-icon-size:40px"></ha-icon>`}<div class="grow"><div class="name">${esc(this._config.title || device?.name_by_user || device?.name || "Scooter")}</div><div class="sub">${esc(late ? `${late} ${this.t("todo")}` : this.t("fine"))}</div></div>
         ${battery != null ? `<span class="pill">${icon(battery <= 20 ? "battery-alert" : "battery")}${this.fmt(battery)} %</span>` : ""}</div>
         <button class="big" data-more="${esc(this.id("number.set_odometer") || this.id("sensor.odometer"))}">${this.fmt(km)} <small>km</small></button></div>
       <div class="in"><div class="tiles">${this.tile("calendar-month", `${this.fmt(this.num("sensor.month_distance"))} km`, this.t("month"), "sensor.month_distance")}
           ${this.num("sensor.daily_average") != null ? this.tile("map-marker-distance", `${this.fmt(this.num("sensor.daily_average"), 1)} km`, this.t("avg"), "sensor.daily_average") : ""}
-          ${this.tile("cash", money(this.num("sensor.year_cost") || 0), this.t("cost"), "sensor.year_cost")}</div>
+          ${this.tile("cash", money(this.num("sensor.year_cost") || 0), this.t("cost"), "sensor.year_cost")}</div>${this._where()}
         <div class="h"><span>${esc(this.t("dues"))}</span></div>${dues.map((s) => this._due(s)).join("") || `<div class="soft">${esc(this.t("none"))}</div>`}
         <div class="h"><span>${esc(this.t("log"))}</span></div>
         <div class="form"><input type="text" id="quoi" maxlength="200" placeholder="${esc(this.t("what"))}" aria-label="${esc(this.t("what"))}"><input type="text" inputmode="decimal" id="cout" placeholder="${esc(this.t("price"))}" aria-label="${esc(this.t("price"))}">${this.btn("add", "plus", this.t("add"), "main")}</div>

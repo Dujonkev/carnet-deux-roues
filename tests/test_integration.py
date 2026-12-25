@@ -1,16 +1,22 @@
 """L'intégration dans Home Assistant."""
 
+from contextlib import nullcontext
+from unittest.mock import patch
+
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from PIL import Image
 import pytest
 
 from custom_components.carnet_deux_roues.const import DOMAIN
 from custom_components.carnet_deux_roues.diagnostics import async_get_config_entry_diagnostics
+from custom_components.carnet_deux_roues.photo import photo_path
 
 SOURCE = "sensor.distance"
+UPLOAD = "3f2b8c1e5d4a4f6b9a7c0e1d2f3a4b5c"
 
 
 @pytest.fixture
@@ -144,3 +150,75 @@ async def test_deleted_reminder_disappears(hass: HomeAssistant, entry) -> None:
     assert registry.async_get(sensor) is None
     assert registry.async_get(button) is None
     assert hass.states.get(_id(hass, entry, "Freins", "reminder")).state == "ok"
+
+
+def _upload(path):
+    """Imite un fichier envoyé depuis l'interface."""
+    return patch(
+        "custom_components.carnet_deux_roues.photo.process_uploaded_file",
+        return_value=nullcontext(path),
+    )
+
+
+async def _options(hass, entry, values):
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], values)
+    await hass.async_block_till_done()
+    return result
+
+
+async def test_photo(hass: HomeAssistant, entry, tmp_path) -> None:
+    """La photo est réduite, perd son lieu, se remplace, se garde et se retire."""
+    hass.config.config_dir = str(tmp_path)
+    exif = Image.Exif()
+    exif[0x8825] = {1: "N", 2: (43.0, 33.0, 0.0)}
+    source = tmp_path / "scooter.jpg"
+    Image.new("RGB", (4000, 3000), "white").save(source, exif=exif)
+    with _upload(source):
+        result = await _options(hass, entry, {"kind": "electric", "photo": UPLOAD})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    first = photo_path(hass, entry.options["photo"])
+    with Image.open(first) as saved:
+        assert saved.size == (1280, 960)
+        assert not saved.getexif()
+    image = hass.data["entity_components"]["image"].get_entity("image.vs1_photo")
+    assert await image.async_image() == first.read_bytes()
+
+    # Sans nouvel envoi, la photo reste.
+    await _options(hass, entry, {"kind": "electric"})
+    assert entry.options["photo"] == first.name
+
+    # Un fichier illisible ne remplace rien.
+    bad = tmp_path / "bad.jpg"
+    bad.write_text("pas une image")
+    with _upload(bad):
+        result = await _options(hass, entry, {"kind": "electric", "photo": UPLOAD})
+    assert result["errors"] == {"photo": "bad_photo"}
+    assert first.exists()
+
+    with _upload(source):
+        await _options(hass, entry, {"kind": "electric", "photo": UPLOAD})
+    second = photo_path(hass, entry.options["photo"])
+    assert second.exists() and not first.exists()
+
+    await _options(hass, entry, {"kind": "electric", "remove_photo": True})
+    assert "photo" not in entry.options
+    assert not second.exists()
+    assert hass.states.get("image.vs1_photo") is None
+
+
+async def test_tracker(hass: HomeAssistant, entry) -> None:
+    """La position suit le traceur choisi."""
+    assert hass.states.get("sensor.vs1_position") is None
+    hass.states.async_set("person.scooter", "home", {"latitude": 43.5, "longitude": 7.0})
+    await _options(hass, entry, {"kind": "electric", "tracker": "person.scooter"})
+    state = hass.states.get("sensor.vs1_position")
+    assert state.state == "home"
+    assert state.attributes["tracker"] == "person.scooter"
+    assert "latitude" not in state.attributes
+    hass.states.async_set("person.scooter", "Cosmo", {"latitude": 43.6, "longitude": 7.0})
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.vs1_position").state == "Cosmo"
+    hass.states.async_set("person.scooter", "unavailable")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.vs1_position").state == "unknown"

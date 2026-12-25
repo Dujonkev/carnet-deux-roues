@@ -28,6 +28,7 @@ from .const import (
     CONF_LAST_KM,
     CONF_ODOMETER,
     CONF_SOURCE,
+    CONF_TRACKER,
     CONF_WARN_DAYS,
     CONF_WARN_KM,
     DEFAULT_WARN_DAYS,
@@ -62,6 +63,7 @@ class Vehicle:
         self.entry = entry
         self.source: str | None = entry.options.get(CONF_SOURCE)
         self.battery_sensor: str | None = entry.options.get(CONF_BATTERY)
+        self.tracker: str | None = entry.options.get(CONF_TRACKER)
         self.book = Logbook(odometer=entry.data.get(CONF_ODOMETER, 0))
         self.reminders: dict[str, Reminder] = {}
         # Dernière fois saisie à la main, telle qu'elle était au démarrage du carnet.
@@ -103,7 +105,7 @@ class Vehicle:
             )
         if self.source:
             self._read(self.hass.states.get(self.source))
-        watched = [item for item in (self.source, self.battery_sensor) if item]
+        watched = [item for item in (self.source, self.battery_sensor, self.tracker) if item]
         self.entry.async_on_unload(
             async_track_state_change_event(self.hass, watched, self._on_change)
         )
@@ -140,6 +142,10 @@ class Vehicle:
     def _on_change(self, event: Event[EventStateChangedData]) -> None:
         if event.data["entity_id"] == self.source:
             self._read(event.data["new_state"])
+        if event.data["entity_id"] == self.tracker and self.tracker != self.source:
+            # La position ne change rien au carnet : inutile de l'enregistrer.
+            self._notify()
+            return
         self.changed()
 
     @callback
@@ -156,6 +162,10 @@ class Vehicle:
     def changed(self) -> None:
         """Enregistre et prévient les entités."""
         self._store.async_delay_save(self._dump, 10)
+        self._notify()
+
+    @callback
+    def _notify(self) -> None:
         for listener in list(self._listeners):
             listener()
 
@@ -175,6 +185,14 @@ class Vehicle:
     def battery(self) -> float | None:
         """Charge du deux-roues."""
         return number(self.hass.states.get(self.battery_sensor)) if self.battery_sensor else None
+
+    @property
+    def location(self) -> str | None:
+        """Zone où se trouve le deux-roues, d'après son traceur."""
+        state = self.hass.states.get(self.tracker) if self.tracker else None
+        if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+            return None
+        return state.state
 
     def status(self, key: str) -> Status:
         """État d'une échéance."""
