@@ -1,0 +1,83 @@
+"""Carnet deux-roues : kilomètres, entretien, papiers et dépenses."""
+
+from __future__ import annotations
+
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers.typing import ConfigType
+import voluptuous as vol
+
+from .const import DOMAIN, PLATFORMS, SERVICE_ADD_NOTE
+from .frontend import async_register_card
+from .vehicle import Vehicle, store_for
+
+type CarnetConfigEntry = ConfigEntry[Vehicle]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+ADD_NOTE_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+        vol.Required("text"): vol.All(cv.string, vol.Length(min=1, max=200)),
+        vol.Optional("kind", default="other"): vol.In(["repair", "energy", "gear", "other"]),
+        vol.Optional("cost", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=100000)),
+        vol.Optional("date"): cv.date,
+    }
+)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Déclare la carte et l'action une seule fois."""
+    await async_register_card(hass)
+
+    @callback
+    def add_note(call: ServiceCall) -> None:
+        vehicle = _vehicle(hass, call.data["device_id"])
+        vehicle.book.note(
+            call.data.get("date", vehicle.today),
+            call.data["kind"],
+            call.data["text"],
+            round(call.data["cost"], 2),
+        )
+        vehicle.changed()
+
+    hass.services.async_register(DOMAIN, SERVICE_ADD_NOTE, add_note, schema=ADD_NOTE_SCHEMA)
+    return True
+
+
+def _vehicle(hass: HomeAssistant, device_id: str) -> Vehicle:
+    device = dr.async_get(hass).async_get(device_id)
+    for entry_id in device.config_entries if device else ():
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry and entry.domain == DOMAIN and entry.state is ConfigEntryState.LOADED:
+            return entry.runtime_data
+    raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_vehicle")
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: CarnetConfigEntry) -> bool:
+    """Ouvre le carnet d'un deux-roues."""
+    vehicle = Vehicle(hass, entry)
+    await vehicle.async_start()
+    entry.runtime_data = vehicle
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    return True
+
+
+async def _async_reload(hass: HomeAssistant, entry: CarnetConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: CarnetConfigEntry) -> bool:
+    """Ferme le carnet."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.async_stop()
+    return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: CarnetConfigEntry) -> None:
+    """Efface le carnet."""
+    await store_for(hass, entry.entry_id).async_remove()

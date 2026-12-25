@@ -1,0 +1,51 @@
+{
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "default": "mdi:counter"
+      },
+      "month_distance": {
+        "default": "mdi:calendar-month"
+      },
+      "daily_average": {
+        "default": "mdi:map-marker-distance"
+      },
+      "year_cost": {
+        "default": "mdi:cash"
+      },
+      "next": {
+        "default": "mdi:wrench-clock"
+      },
+      "reminder": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "soon": "mdi:clock-alert-outline",
+          "overdue": "mdi:alert-circle"
+        }
+      }
+    },
+    "button": {
+      "done": {
+        "default": "mdi:check"
+      }
+    },
+    "number": {
+      "set_odometer": {
+        "default": "mdi:speedometer"
+      }
+    },
+    "binary_sensor": {
+      "to_do": {
+        "default": "mdi:wrench-check",
+        "state": {
+          "on": "mdi:wrench"
+        }
+      }
+    }
+  },
+  "services": {
+    "add_note": {
+      "service": "mdi:notebook-plus"
+    }
+  }
+}

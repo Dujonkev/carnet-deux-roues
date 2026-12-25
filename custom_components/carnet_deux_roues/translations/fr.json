@@ -1,0 +1,181 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Carnet deux-roues",
+        "description": "Les échéances habituelles sont créées d'office avec des valeurs de départ. Vérifie-les ensuite avec le manuel de ton deux-roues.",
+        "data": {
+          "name": "Nom",
+          "kind": "Type",
+          "odometer": "Kilométrage actuel",
+          "distance_sensor": "Capteur de distance",
+          "battery_sensor": "Batterie du deux-roues"
+        },
+        "data_description": {
+          "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Capteurs",
+        "data": {
+          "kind": "Type",
+          "distance_sensor": "Capteur de distance",
+          "battery_sensor": "Batterie du deux-roues"
+        },
+        "data_description": {
+          "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "reminder": {
+      "initiate_flow": {
+        "user": "Ajouter une échéance",
+        "reconfigure": "Modifier"
+      },
+      "entry_type": "Échéance",
+      "step": {
+        "user": {
+          "title": "Échéance",
+          "description": "Au kilomètre, à la date, ou les deux : la première limite atteinte compte.",
+          "data": {
+            "name": "Nom",
+            "every_km": "Tous les (km)",
+            "every_months": "Tous les (mois)",
+            "last_km": "Fait la dernière fois à",
+            "last_date": "Fait la dernière fois le",
+            "warn_km": "Prévenir avant (km)",
+            "warn_days": "Prévenir avant (jours)"
+          },
+          "data_description": {
+            "every_km": "0 si l'échéance ne dépend pas des kilomètres.",
+            "every_months": "0 si elle ne dépend pas de la date. Assurance : 12, et la date de début du contrat."
+          }
+        },
+        "reconfigure": {
+          "title": "Échéance",
+          "description": "Au kilomètre, à la date, ou les deux : la première limite atteinte compte.",
+          "data": {
+            "name": "Nom",
+            "every_km": "Tous les (km)",
+            "every_months": "Tous les (mois)",
+            "last_km": "Fait la dernière fois à",
+            "last_date": "Fait la dernière fois le",
+            "warn_km": "Prévenir avant (km)",
+            "warn_days": "Prévenir avant (jours)"
+          },
+          "data_description": {
+            "every_km": "0 si l'échéance ne dépend pas des kilomètres.",
+            "every_months": "0 si elle ne dépend pas de la date. Assurance : 12, et la date de début du contrat."
+          }
+        }
+      },
+      "error": {
+        "no_interval": "Indique un nombre de kilomètres ou de mois."
+      },
+      "abort": {
+        "reconfigure_successful": "Modifiée."
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "electric": "Scooter ou moto électrique",
+        "fuel": "Scooter ou moto essence",
+        "bike": "Vélo ou trottinette"
+      }
+    },
+    "note_kind": {
+      "options": {
+        "repair": "Réparation",
+        "energy": "Carburant ou recharge",
+        "gear": "Équipement",
+        "other": "Autre"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "Kilométrage"
+      },
+      "month_distance": {
+        "name": "Kilomètres ce mois-ci"
+      },
+      "daily_average": {
+        "name": "Moyenne par jour"
+      },
+      "year_cost": {
+        "name": "Dépenses de l'année"
+      },
+      "next": {
+        "name": "Prochaine échéance"
+      },
+      "battery": {
+        "name": "Batterie"
+      },
+      "reminder": {
+        "name": "{name}",
+        "state": {
+          "ok": "À jour",
+          "soon": "À prévoir",
+          "overdue": "Dépassé"
+        }
+      }
+    },
+    "binary_sensor": {
+      "to_do": {
+        "name": "Entretien à prévoir"
+      }
+    },
+    "button": {
+      "done": {
+        "name": "{name} : fait"
+      }
+    },
+    "number": {
+      "set_odometer": {
+        "name": "Relevé du compteur"
+      }
+    }
+  },
+  "services": {
+    "add_note": {
+      "name": "Ajouter une dépense ou une note",
+      "description": "Ajoute une ligne au journal du deux-roues.",
+      "fields": {
+        "device_id": {
+          "name": "Deux-roues",
+          "description": "Le carnet à compléter."
+        },
+        "text": {
+          "name": "Description",
+          "description": "Par exemple « pneu arrière »."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "Type de dépense."
+        },
+        "cost": {
+          "name": "Prix",
+          "description": "Dans la devise de Home Assistant."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Aujourd'hui si vide."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_vehicle": {
+      "message": "Deux-roues introuvable."
+    }
+  }
+}

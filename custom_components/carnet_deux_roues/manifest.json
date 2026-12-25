@@ -1,0 +1,20 @@
+{
+  "domain": "carnet_deux_roues",
+  "name": "Carnet deux-roues",
+  "after_dependencies": [
+    "frontend",
+    "http"
+  ],
+  "codeowners": [
+    "@Dujonkev"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Dujonkev/carnet-deux-roues",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Dujonkev/carnet-deux-roues/issues",
+  "loggers": [
+    "custom_components.carnet_deux_roues"
+  ],
+  "version": "1.0.0"
+}

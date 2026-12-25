@@ -1,0 +1,50 @@
+blueprint:
+  name: "Carnet deux-roues : rappel d'entretien"
+  description: >-
+    Prévient quand une échéance approche, puis quand elle est dépassée.
+    Une seule automatisation suffit pour toutes les échéances choisies.
+  domain: automation
+  source_url: https://github.com/Dujonkev/carnet-deux-roues/blob/main/blueprints/automation/carnet_deux_roues/rappel_entretien.yaml
+  input:
+    echeances:
+      name: Échéances
+      description: Révision, pneus, freins, assurance…
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: carnet_deux_roues
+            domain: sensor
+            device_class: enum
+    actions:
+      name: Actions
+      description: "Variables disponibles : {{ titre }} et {{ message }}."
+      selector:
+        action: {}
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: state
+    entity_id: !input echeances
+    from: "ok"
+    to: "soon"
+  - trigger: state
+    entity_id: !input echeances
+    from: ["ok", "soon"]
+    to: "overdue"
+
+variables:
+  capteur: "{{ trigger.entity_id }}"
+  vehicule: "{{ device_attr(trigger.entity_id, 'name_by_user') or device_attr(trigger.entity_id, 'name') }}"
+  titre: "🛵 {{ vehicule }} : {{ state_attr(trigger.entity_id, 'name') }}"
+  message: >-
+    {% set km = state_attr(trigger.entity_id, 'remaining_km') %}
+    {% set jours = state_attr(trigger.entity_id, 'remaining_days') %}
+    {% if trigger.to_state.state == 'overdue' %}C'est dépassé.
+    {% else %}À prévoir.{% endif %}
+    {% if km is not none %}{{ 'Il reste ' ~ km | round(0) | int ~ ' km.' if km > 0 else 'Dépassé de ' ~ (km | abs | round(0) | int) ~ ' km.' }}{% endif %}
+    {% if jours is not none %}{{ 'Il reste ' ~ jours ~ ' jours.' if jours >= 0 else 'Dépassé de ' ~ (jours | abs) ~ ' jours.' }}{% endif %}
+
+actions: !input actions

@@ -1,0 +1,181 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Two-wheeler logbook",
+        "description": "Usual reminders are created with starting values. Check them afterwards against your vehicle's manual.",
+        "data": {
+          "name": "Name",
+          "kind": "Type",
+          "odometer": "Current odometer",
+          "distance_sensor": "Distance sensor",
+          "battery_sensor": "Vehicle battery"
+        },
+        "data_description": {
+          "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sensors",
+        "data": {
+          "kind": "Type",
+          "distance_sensor": "Distance sensor",
+          "battery_sensor": "Vehicle battery"
+        },
+        "data_description": {
+          "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "reminder": {
+      "initiate_flow": {
+        "user": "Add a reminder",
+        "reconfigure": "Edit"
+      },
+      "entry_type": "Reminder",
+      "step": {
+        "user": {
+          "title": "Reminder",
+          "description": "By distance, by date, or both: the first limit reached counts.",
+          "data": {
+            "name": "Name",
+            "every_km": "Every (km)",
+            "every_months": "Every (months)",
+            "last_km": "Last done at",
+            "last_date": "Last done on",
+            "warn_km": "Warn before (km)",
+            "warn_days": "Warn before (days)"
+          },
+          "data_description": {
+            "every_km": "0 if distance does not matter.",
+            "every_months": "0 if the date does not matter. Insurance: 12, with the contract start date."
+          }
+        },
+        "reconfigure": {
+          "title": "Reminder",
+          "description": "By distance, by date, or both: the first limit reached counts.",
+          "data": {
+            "name": "Name",
+            "every_km": "Every (km)",
+            "every_months": "Every (months)",
+            "last_km": "Last done at",
+            "last_date": "Last done on",
+            "warn_km": "Warn before (km)",
+            "warn_days": "Warn before (days)"
+          },
+          "data_description": {
+            "every_km": "0 if distance does not matter.",
+            "every_months": "0 if the date does not matter. Insurance: 12, with the contract start date."
+          }
+        }
+      },
+      "error": {
+        "no_interval": "Enter a distance or a number of months."
+      },
+      "abort": {
+        "reconfigure_successful": "Updated."
+      }
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "electric": "Electric scooter or motorbike",
+        "fuel": "Petrol scooter or motorbike",
+        "bike": "Bicycle or kick scooter"
+      }
+    },
+    "note_kind": {
+      "options": {
+        "repair": "Repair",
+        "energy": "Fuel or charging",
+        "gear": "Gear",
+        "other": "Other"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "Odometer"
+      },
+      "month_distance": {
+        "name": "Distance this month"
+      },
+      "daily_average": {
+        "name": "Daily average"
+      },
+      "year_cost": {
+        "name": "Expenses this year"
+      },
+      "next": {
+        "name": "Next reminder"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "reminder": {
+        "name": "{name}",
+        "state": {
+          "ok": "Up to date",
+          "soon": "Due soon",
+          "overdue": "Overdue"
+        }
+      }
+    },
+    "binary_sensor": {
+      "to_do": {
+        "name": "Maintenance due"
+      }
+    },
+    "button": {
+      "done": {
+        "name": "{name}: done"
+      }
+    },
+    "number": {
+      "set_odometer": {
+        "name": "Odometer reading"
+      }
+    }
+  },
+  "services": {
+    "add_note": {
+      "name": "Add an expense or a note",
+      "description": "Adds a line to the vehicle's log.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The logbook to update."
+        },
+        "text": {
+          "name": "Description",
+          "description": "For example \"rear tyre\"."
+        },
+        "kind": {
+          "name": "Type",
+          "description": "Kind of expense."
+        },
+        "cost": {
+          "name": "Cost",
+          "description": "In Home Assistant's currency."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Today if empty."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_vehicle": {
+      "message": "Vehicle not found."
+    }
+  }
+}
