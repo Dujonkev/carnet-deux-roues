@@ -8,6 +8,7 @@
   <a href="https://github.com/Dujonkev/carnet-deux-roues/releases"><img src="https://img.shields.io/github/v/release/Dujonkev/carnet-deux-roues?label=version&color=0b5fa5" alt="Dernière version"></a>
   <a href="https://github.com/Dujonkev/carnet-deux-roues/actions/workflows/validate.yaml"><img src="https://github.com/Dujonkev/carnet-deux-roues/actions/workflows/validate.yaml/badge.svg" alt="Validation"></a>
   <a href="https://dujonkev.github.io/mr-django-domotic/carnet-deux-roues.html"><img src="https://img.shields.io/badge/tuto-pas%20%C3%A0%20pas-FFD21F" alt="Tuto pas à pas"></a>
+  <a href="https://forum.hacf.fr/t/86986"><img src="https://img.shields.io/badge/forum-HACF-18BCF2" alt="Sujet sur le forum HACF"></a>
   <a href="https://buymeacoffee.com/mrdjango"><img src="https://img.shields.io/badge/M'offrir%20un%20caf%C3%A9-FF813F?logo=buymeacoffee&logoColor=white" alt="M'offrir un café"></a>
 </p>
 
