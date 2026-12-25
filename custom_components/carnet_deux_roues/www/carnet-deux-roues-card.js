@@ -228,13 +228,19 @@ class CarnetCard extends DjCard {
     month: ["ce mois-ci", "this month"], avg: ["par jour", "per day"], cost: ["cette année", "this year"], bat: ["batterie", "battery"],
     dues: ["Échéances", "Reminders"], left: ["reste", "left:"], late: ["dépassé de", "overdue by"], around: ["vers le", "around"], done: ["Fait", "Done"], sure: ["Sûr ?", "Sure?"],
     log: ["Journal", "Log"], add: ["Ajouter", "Add"], what: ["Pneu arrière, recharge…", "Rear tyre, charging…"], price: ["Prix", "Cost"], days: ["j", "d"], none: ["Rien pour l'instant.", "Nothing yet."], fine: ["Tout est à jour", "All up to date"], todo: ["à prévoir", "due"],
+    tyres: ["Pneus", "Tyres"], front: ["Avant", "Front"], rear: ["Arrière", "Rear"], aim: ["visé", "target"], low: ["Trop bas", "Too low"], high: ["Trop haut", "Too high"], leak: ["Fuite lente ?", "Slow leak?"], fine2: ["Bon", "Good"], never: ["Pas encore mesuré", "Not measured yet"], week: ["par semaine", "per week"],
+    range: ["autonomie", "range"], perkm: ["par km", "per km"], year: ["Kilomètres par mois", "Distance per month"], del: ["Effacer", "Delete"],
     pos: ["Position", "Location"], go: ["Y aller", "Directions"], away: ["Absent", "Away"], home: ["Maison", "Home"], lost: ["Position inconnue", "Location unknown"],
   };
   static css = `.due{display:grid;grid-template-columns:40px 1fr auto;gap:10px 12px;align-items:center;padding:12px;border-radius:16px;background:var(--secondary-background-color,rgba(127,127,127,.1))}
 .due .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:var(--ic);background:color-mix(in srgb,var(--a) 14%,transparent)}.due b{display:block;font-size:15.5px;font-weight:650}.due small{font-size:13px;color:var(--secondary-text-color)}
 .due .btn{flex:none;min-width:70px;min-height:44px;background:var(--card-background-color,#fff)}.due .bar{grid-column:1/-1;height:6px}.due.soon .ic{color:var(--warning-color,#c77700)}.due.overdue .ic{color:var(--error-color,#d33)}.due.overdue .bar i{background:var(--error-color,#d33)}
-.form{display:flex;gap:8px;flex-wrap:wrap}#quoi{flex:1 1 100%}#cout{flex:1 1 84px}.form .btn{flex:0 0 auto}.tiles{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}.tile b{font-size:15.5px;overflow-wrap:normal}.big small{font-size:20px;font-weight:600;opacity:.85}.photo{display:block;width:calc(100% + 36px);margin:-18px -18px 0;height:200px;object-fit:cover}.lieu{display:flex;gap:10px;align-items:center}.lieu>button{flex:1;min-width:0;display:flex;gap:10px;align-items:center;min-height:46px}.lieu button ha-icon{color:var(--ic)}.lieu b{display:block;font-size:15.5px}.lieu small{font-size:13px;color:var(--secondary-text-color)}.lieu .btn{flex:none;text-decoration:none}
+.form{display:flex;gap:8px;flex-wrap:wrap}#quoi{flex:1 1 100%}#cout{flex:1 1 84px}.form .btn{flex:0 0 auto}.tiles{display:flex;flex-wrap:wrap}.tiles .tile{flex:1 1 96px}.tile b{font-size:15.5px;overflow-wrap:normal}.big small{font-size:20px;font-weight:600;opacity:.85}.photo{display:block;width:calc(100% + 36px);margin:-18px -18px 0;height:200px;object-fit:cover}.lieu{display:flex;gap:10px;align-items:center}.lieu>button{flex:1;min-width:0;display:flex;gap:10px;align-items:center;min-height:46px}.lieu button ha-icon{color:var(--ic)}.lieu b{display:block;font-size:15.5px}.lieu small{font-size:13px;color:var(--secondary-text-color)}.lieu .btn{flex:none;text-decoration:none}
 ::slotted([slot=carte]){display:block;border-radius:16px;overflow:hidden;--ha-card-border-width:0;--ha-card-border-radius:16px;--ha-card-box-shadow:none;isolation:isolate}
+.wheels{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wheel{padding:14px;border-radius:16px;background:var(--secondary-background-color,rgba(127,127,127,.1));min-width:0}
+.wheel span{font-size:13px;color:var(--secondary-text-color)}.wheel b{display:block;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums;margin:2px 0}.wheel b small{font-size:14px;font-weight:600}.wheel>small{display:block;font-size:12.5px;line-height:1.4;color:var(--secondary-text-color)}.wheel>small.st{font-size:13.5px;font-weight:650;color:var(--primary-text-color)}.wheel.ok .st::before,.bad .st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--success-color,#2e9d57)}.wheel.bad{background:color-mix(in srgb,var(--error-color,#d33) 14%,transparent)}.wheel.bad .st::before{background:var(--error-color,#d33)}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;height:104px}.months div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11.5px;color:var(--secondary-text-color);min-width:0}.months i{width:100%;max-width:26px;min-height:2px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--ic) 45%,transparent)}.months .now i{background:var(--ic)}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--secondary-text-color)}.x ha-icon{--mdc-icon-size:18px}.x.sure{width:auto;padding:0 12px;background:var(--error-color,#d33);color:#fff;font-size:13.5px;font-weight:650}
 .soft{color:var(--secondary-text-color);font-size:14px}`;
 
   static getConfigForm() {
@@ -293,6 +299,28 @@ class CarnetCard extends DjCard {
       ${a.latitude != null ? `<a class="btn main" href="${esc(url)}" target="_blank" rel="noreferrer">${icon("navigation-variant")}<span>${esc(this.t("go"))}</span></a>` : ""}</div><slot name="carte"></slot>`;
   }
 
+  _tyres() {
+    const sides = ["front", "rear"].filter((s) => this.id(`sensor.${s}_tyre`));
+    if (!sides.length) return "";
+    return `<div class="h"><span>${esc(this.t("tyres"))}</span></div><div class="wheels">${sides.map((side) => {
+      const s = this.st(`sensor.${side}_tyre`), a = s?.attributes || {}, bar = s && !BAD.has(s.state);
+      const unit = a.unit_of_measurement || "bar", state = a.status;
+      const more = [a.temperature != null ? `${this.fmt(a.temperature)} °C` : "", a.measured_at ? this.ago(a.measured_at) : ""].filter(Boolean).join(" · ");
+      const label = !bar ? this.t("never") : state === "ok" ? this.t("fine2") : state ? this.t(state) : "";
+      return `<button class="wheel ${state === "ok" ? "ok" : bar && state ? "bad" : ""}" data-more="${esc(s?.entity_id)}"><span>${esc(this.t(side))}</span><b>${bar ? Number(s.state).toLocaleString(this.fr ? "fr-FR" : "en-GB", { minimumFractionDigits: unit === "bar" ? 2 : 0, maximumFractionDigits: unit === "bar" ? 2 : 0 }) : "—"} <small>${esc(unit)}</small></b>
+        ${label ? `<small class="st">${esc(label)}${state === "leak" ? ` −${this.fmt(a.loss_per_week, 2)} bar ${esc(this.t("week"))}` : ""}</small>` : ""}${a.target ? `<small>${esc(this.t("aim"))} ${this.fmt(a.target, 2)} bar</small>` : ""}${more ? `<small>${esc(more)}</small>` : ""}</button>`;
+    }).join("")}</div>`;
+  }
+
+  _months() {
+    const months = Object.entries(this.attr("sensor.year_distance", "months") || {}), top = Math.max(...months.map(([, km]) => km), 0);
+    if (!top) return "";
+    return `<div class="h"><span>${esc(this.t("year"))}</span><small>${this.fmt(this.num("sensor.year_distance"))} km ${esc(this.t("cost"))}</small></div><div class="months">${months.map(([m, km], i) => {
+      const day = new Date(`${m}-15T12:00`), lang = this.fr ? "fr-FR" : "en-GB";
+      return `<div class="${i === months.length - 1 ? "now" : ""}" title="${esc(`${day.toLocaleDateString(lang, { month: "long", year: "numeric" })} : ${this.fmt(km)} km`)}"><i style="height:${Math.round((km / top) * 78)}px"></i>${esc(day.toLocaleDateString(lang, { month: "narrow" }))}</div>`;
+    }).join("")}</div>`;
+  }
+
   body() {
     const photo = this.photo;
     const device = this._hass.devices?.[this._device], km = this.num("sensor.odometer"), cost = this.st("sensor.year_cost");
@@ -304,11 +332,13 @@ class CarnetCard extends DjCard {
         <button class="big" data-more="${esc(this.id("number.set_odometer") || this.id("sensor.odometer"))}">${this.fmt(km)} <small>km</small></button></div>
       <div class="in"><div class="tiles">${this.tile("calendar-month", `${this.fmt(this.num("sensor.month_distance"))} km`, this.t("month"), "sensor.month_distance")}
           ${this.num("sensor.daily_average") != null ? this.tile("map-marker-distance", `${this.fmt(this.num("sensor.daily_average"), 1)} km`, this.t("avg"), "sensor.daily_average") : ""}
-          ${this.tile("cash", money(this.num("sensor.year_cost") || 0), this.t("cost"), "sensor.year_cost")}</div>${this._where()}
+          ${this.tile("cash", money(this.num("sensor.year_cost") || 0), this.t("cost"), "sensor.year_cost")}
+          ${this.num("sensor.cost_per_km") != null ? this.tile("cash-multiple", Number(this.num("sensor.cost_per_km")).toLocaleString(this.fr ? "fr-FR" : "en-GB", { style: "currency", currency: cost?.attributes.unit_of_measurement || "EUR", maximumFractionDigits: 2 }), this.t("perkm"), "sensor.cost_per_km") : ""}
+          ${this.num("sensor.range") != null ? this.tile("battery-arrow-down", `${this.fmt(this.num("sensor.range"))} km`, this.t("range"), "sensor.range") : ""}</div>${this._tyres()}${this._where()}
         <div class="h"><span>${esc(this.t("dues"))}</span></div>${dues.map((s) => this._due(s)).join("") || `<div class="soft">${esc(this.t("none"))}</div>`}
         <div class="h"><span>${esc(this.t("log"))}</span></div>
         <div class="form"><input type="text" id="quoi" maxlength="200" placeholder="${esc(this.t("what"))}" aria-label="${esc(this.t("what"))}"><input type="text" inputmode="decimal" id="cout" placeholder="${esc(this.t("price"))}" aria-label="${esc(this.t("price"))}">${this.btn("add", "plus", this.t("add"), "main")}</div>
-        <div class="list">${log.slice(0, 5).map((l) => `<div class="item"><span class="ic">${icon(KINDS[l.kind] || KINDS.other)}</span><span><b>${esc(l.text)}</b><small>${esc(this.day(l.date + "T12:00"))} · ${this.fmt(l.km)} km</small></span>${l.cost ? `<span class="end">${esc(money(l.cost))}</span>` : ""}</div>`).join("")}</div></div>`;
+        <div class="list">${log.slice(0, 5).map((l) => `<div class="item"><span class="ic">${icon(KINDS[l.kind] || KINDS.other)}</span><span><b>${esc(l.text)}</b><small>${esc(this.day(l.date + "T12:00"))} · ${this.fmt(l.km)} km</small></span><span class="end">${l.cost ? esc(money(l.cost)) : ""}</span>${l.id ? `<button class="x ${this._confirm === l.id ? "sure" : ""}" data-act="del" data-arg="${esc(l.id)}" aria-label="${esc(`${this.t("del")} : ${l.text}`)}">${this._confirm === l.id ? esc(this.t("del")) : icon("close")}</button>` : ""}</div>`).join("")}</div>${this._months()}</div>`;
   }
 
   _due(s) {
@@ -329,6 +359,7 @@ class CarnetCard extends DjCard {
 
   act(what, arg) {
     if (what === "done" && this.confirm(arg)) this.call("button", "press", {}, { entity_id: arg });
+    if (what === "del" && this.confirm(arg)) this.call("carnet_deux_roues", "remove_note", { device_id: this._device, note_id: arg });
     if (what !== "add") return;
     const text = this.shadowRoot.getElementById("quoi"), cost = this.shadowRoot.getElementById("cout");
     if (!text.value.trim()) return text.focus();

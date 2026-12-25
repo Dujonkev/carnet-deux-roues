@@ -1,0 +1,44 @@
+blueprint:
+  name: "Carnet deux-roues : alerte pneus"
+  description: >-
+    Prévient quand un pneu est trop bas, trop haut ou perd de l'air lentement.
+    Demande un capteur TPMS ou des mesures envoyées par l'appli, et une pression visée.
+  domain: automation
+  source_url: https://github.com/Dujonkev/carnet-deux-roues/blob/main/blueprints/automation/carnet_deux_roues/alerte_pneus.yaml
+  input:
+    pneus:
+      name: Pneus
+      description: Les capteurs « Pneu avant » et « Pneu arrière ».
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: carnet_deux_roues
+            domain: sensor
+            device_class: pressure
+    actions:
+      name: Actions
+      description: "Variables disponibles : {{ titre }} et {{ message }}."
+      selector:
+        action: {}
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: state
+    entity_id: !input pneus
+    attribute: status
+    to: ["low", "high", "leak"]
+
+variables:
+  etat: "{{ trigger.to_state.attributes.status }}"
+  vehicule: "{{ device_attr(trigger.entity_id, 'name_by_user') or device_attr(trigger.entity_id, 'name') }}"
+  titre: "🛞 {{ vehicule }} : pneu à vérifier"
+  message: >-
+    {{ trigger.to_state.name | replace(vehicule, '') | trim }} : {{ trigger.to_state.state | float(0) | round(2) }} bar.
+    {% if etat == 'leak' %}Il perd environ {{ trigger.to_state.attributes.loss_per_week }} bar par semaine.
+    {% elif etat == 'low' %}C'est trop bas, vise {{ trigger.to_state.attributes.target }} bar à froid.
+    {% else %}C'est trop haut, vise {{ trigger.to_state.attributes.target }} bar à froid.{% endif %}
+
+actions: !input actions

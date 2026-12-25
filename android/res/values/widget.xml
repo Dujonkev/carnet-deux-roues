@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="w_radius">26dp</dimen>
+    <color name="w_accent">#0F6B4F</color>
+    <color name="w_surface">#FFFFFF</color>
+    <color name="w_text">#10211B</color>
+    <color name="w_muted">#566A63</color>
+    <color name="w_track">#E8EFEC</color>
+    <color name="w_bad">#C62839</color>
+</resources>

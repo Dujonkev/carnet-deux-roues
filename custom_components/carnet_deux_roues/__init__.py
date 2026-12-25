@@ -3,7 +3,13 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
     config_validation as cv,
@@ -13,11 +19,23 @@ from homeassistant.helpers import (
 from homeassistant.helpers.typing import ConfigType
 import voluptuous as vol
 
-from .const import CONF_PHOTO, DOMAIN, PLATFORMS, SERVICE_ADD_DISTANCE, SERVICE_ADD_NOTE
+from .const import (
+    CONF_PHOTO,
+    DOMAIN,
+    PLATFORMS,
+    SERVICE_ADD_DISTANCE,
+    SERVICE_ADD_NOTE,
+    SERVICE_GET_VEHICLES,
+    SERVICE_MARK_DONE,
+    SERVICE_REMOVE_NOTE,
+    SERVICE_SET_ODOMETER,
+    SERVICE_SET_TYRE,
+    WHEELS,
+)
 from .frontend import async_register_card
 from .model import MAX_JUMP
 from .photo import async_delete_photo
-from .vehicle import Vehicle, store_for
+from .vehicle import MAX_PRESSURE, Vehicle, store_for
 
 type CarnetConfigEntry = ConfigEntry[Vehicle]
 
@@ -38,6 +56,27 @@ ADD_NOTE_SCHEMA = vol.Schema(
         vol.Optional("kind", default="other"): vol.In(["repair", "energy", "gear", "other"]),
         vol.Optional("cost", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=100000)),
         vol.Optional("date"): cv.date,
+    }
+)
+REMOVE_NOTE_SCHEMA = vol.Schema(
+    {vol.Required("device_id"): cv.string, vol.Required("note_id"): cv.string}
+)
+MARK_DONE_SCHEMA = vol.Schema(
+    {vol.Required("device_id"): cv.string, vol.Required("reminder"): cv.string}
+)
+SET_ODOMETER_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+        vol.Required("odometer"): vol.All(vol.Coerce(float), vol.Range(min=0, max=999999)),
+    }
+)
+SET_TYRE_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+        vol.Required("wheel"): vol.In(list(WHEELS)),
+        vol.Required("pressure"): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_PRESSURE)),
+        vol.Optional("temperature"): vol.All(vol.Coerce(float), vol.Range(min=-50, max=150)),
+        vol.Optional("battery"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)),
     }
 )
 
@@ -66,6 +105,60 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         vehicle.book.ride(call.data["distance"], vehicle.today)
         vehicle.changed()
 
+    @callback
+    def remove_note(call: ServiceCall) -> None:
+        vehicle = _vehicle(hass, call.data["device_id"])
+        if not vehicle.book.remove_note(call.data["note_id"]):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_note")
+        vehicle.changed()
+
+    @callback
+    def mark_done(call: ServiceCall) -> None:
+        vehicle, wanted = _vehicle(hass, call.data["device_id"]), call.data["reminder"]
+        for key in vehicle.reminders:
+            if wanted in (key, vehicle.entry.subentries[key].title):
+                vehicle.mark_done(key)
+                return
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_reminder")
+
+    @callback
+    def set_odometer(call: ServiceCall) -> None:
+        vehicle = _vehicle(hass, call.data["device_id"])
+        vehicle.book.set_odometer(call.data["odometer"], vehicle.today)
+        vehicle.changed()
+
+    @callback
+    def set_tyre(call: ServiceCall) -> None:
+        _vehicle(hass, call.data["device_id"]).set_tyre(
+            call.data["wheel"],
+            call.data["pressure"],
+            call.data.get("temperature"),
+            call.data.get("battery"),
+        )
+
+    @callback
+    def get_vehicles(call: ServiceCall) -> ServiceResponse:
+        registry, found = dr.async_get(hass), []
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+            device = registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+            if device:
+                found.append({"device_id": device.id, **entry.runtime_data.summary()})
+        return {"vehicles": found}
+
+    for name, action, schema in (
+        (SERVICE_REMOVE_NOTE, remove_note, REMOVE_NOTE_SCHEMA),
+        (SERVICE_MARK_DONE, mark_done, MARK_DONE_SCHEMA),
+        (SERVICE_SET_ODOMETER, set_odometer, SET_ODOMETER_SCHEMA),
+        (SERVICE_SET_TYRE, set_tyre, SET_TYRE_SCHEMA),
+    ):
+        hass.services.async_register(DOMAIN, name, action, schema=schema)
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_VEHICLES,
+        get_vehicles,
+        schema=vol.Schema({}),
+        supports_response=SupportsResponse.ONLY,
+    )
     hass.services.async_register(
         DOMAIN, SERVICE_ADD_DISTANCE, add_distance, schema=ADD_DISTANCE_SCHEMA
     )

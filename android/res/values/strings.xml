@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Carnet deux-roues</string>
+    <string name="widget_vehicle">Mon deux-roues</string>
+    <string name="widget_vehicle_desc">Compteur, prochaine échéance et pression des pneus.</string>
+    <string name="widget_tyres">Pression des pneus</string>
+    <string name="widget_tyres_desc">Avant et arrière, avec la date de la mesure.</string>
+</resources>

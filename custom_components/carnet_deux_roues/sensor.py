@@ -12,11 +12,12 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, UnitOfLength
+from homeassistant.const import PERCENTAGE, UnitOfLength, UnitOfPressure
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import CarnetConfigEntry
+from .const import WHEELS
 from .entity import CarnetEntity, ReminderEntity
 from .model import Status
 from .vehicle import Vehicle
@@ -69,6 +70,30 @@ SENSORS = (
         value=lambda vehicle: vehicle.book.month_km(vehicle.today),
     ),
     CarnetSensorDescription(
+        key="year_distance",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=KM,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=0,
+        value=lambda vehicle: vehicle.book.year_km(vehicle.today),
+        attributes=lambda vehicle: {"months": vehicle.book.months(vehicle.today)},
+    ),
+    CarnetSensorDescription(
+        key="cost_per_km",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=3,
+        value=lambda vehicle: vehicle.book.cost_per_km(vehicle.today),
+    ),
+    CarnetSensorDescription(
+        key="range",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=KM,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value=lambda vehicle: vehicle.range_km,
+        exists=lambda vehicle: bool(vehicle.full_range and vehicle.battery_sensor),
+    ),
+    CarnetSensorDescription(
         key="daily_average",
         device_class=SensorDeviceClass.DISTANCE,
         native_unit_of_measurement=KM,
@@ -114,6 +139,7 @@ async def async_setup_entry(
     async_add_entities(
         CarnetSensor(vehicle, item, currency) for item in SENSORS if item.exists(vehicle)
     )
+    async_add_entities(TyreSensor(vehicle, wheel) for wheel in WHEELS if vehicle.has_tyre(wheel))
     # Sans sous-entrée : un appareil n'appartient qu'à une seule, et toutes partagent le deux-roues.
     async_add_entities(ReminderSensor(vehicle, key, "reminder") for key in vehicle.reminders)
 
@@ -122,7 +148,7 @@ class CarnetSensor(CarnetEntity, SensorEntity):
     """Un capteur du deux-roues."""
 
     entity_description: CarnetSensorDescription
-    _unrecorded_attributes = frozenset({"log"})
+    _unrecorded_attributes = frozenset({"log", "months"})
 
     def __init__(
         self, vehicle: Vehicle, description: CarnetSensorDescription, currency: str
@@ -131,6 +157,8 @@ class CarnetSensor(CarnetEntity, SensorEntity):
         self.entity_description = description
         if description.device_class is SensorDeviceClass.MONETARY:
             self._attr_native_unit_of_measurement = currency
+        elif description.key == "cost_per_km":
+            self._attr_native_unit_of_measurement = f"{currency}/km"
 
     @property
     def native_value(self) -> Any:
@@ -142,6 +170,37 @@ class CarnetSensor(CarnetEntity, SensorEntity):
         """Détails éventuels."""
         attributes = self.entity_description.attributes
         return attributes(self.vehicle) if attributes else None
+
+
+class TyreSensor(CarnetEntity, SensorEntity):
+    """Dernière pression connue d'un pneu."""
+
+    _attr_device_class = SensorDeviceClass.PRESSURE
+    _attr_native_unit_of_measurement = UnitOfPressure.BAR
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, vehicle: Vehicle, wheel: str) -> None:
+        super().__init__(vehicle, f"{wheel}_tyre")
+        self.wheel = wheel
+
+    @property
+    def native_value(self) -> float | None:
+        """Pression, en bars."""
+        return self.vehicle.tyres[self.wheel].pressure
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Pression visée, état, et date de la mesure : elle peut être ancienne."""
+        tyre = self.vehicle.tyres[self.wheel]
+        return {
+            "status": self.vehicle.tyre_status(self.wheel),
+            "target": self.vehicle.targets[self.wheel],
+            "measured_at": tyre.measured,
+            "temperature": tyre.temperature,
+            "sensor_battery": tyre.battery,
+            "loss_per_week": tyre.loss_per_week,
+        }
 
 
 class ReminderSensor(ReminderEntity, SensorEntity):

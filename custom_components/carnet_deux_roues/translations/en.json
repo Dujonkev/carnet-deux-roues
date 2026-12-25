@@ -11,12 +11,20 @@
           "distance_sensor": "Distance sensor",
           "battery_sensor": "Vehicle battery",
           "tracker": "Tracker",
-          "photo": "Photo"
+          "photo": "Photo",
+          "full_range": "Range on a full battery",
+          "front_pressure_sensor": "Front pressure sensor",
+          "front_target": "Front target pressure",
+          "rear_pressure_sensor": "Rear pressure sensor",
+          "rear_target": "Rear target pressure"
         },
         "data_description": {
           "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically.",
           "tracker": "Optional. A person or a tracker (GPS, tag) shows where it is on a map. Its picture is used if you add no photo.",
-          "photo": "Optional. JPEG, PNG or WebP. It is resized and its location data is removed."
+          "photo": "Optional. JPEG, PNG or WebP. It is resized and its location data is removed.",
+          "full_range": "Optional, with a battery: the distance you really get from a full charge.",
+          "front_pressure_sensor": "Optional. A TPMS sensor. Its temperature and battery are found automatically.",
+          "front_target": "Cold, from the manual or the vehicle's label. Empty: no pressure alert."
         }
       }
     },
@@ -34,12 +42,20 @@
           "battery_sensor": "Vehicle battery",
           "tracker": "Tracker",
           "photo": "Photo",
-          "remove_photo": "Remove the photo"
+          "remove_photo": "Remove the photo",
+          "full_range": "Range on a full battery",
+          "front_pressure_sensor": "Front pressure sensor",
+          "front_target": "Front target pressure",
+          "rear_pressure_sensor": "Rear pressure sensor",
+          "rear_target": "Rear target pressure"
         },
         "data_description": {
           "distance_sensor": "Optional. A total or daily counter (GPS tracker, connected odometer) moves the odometer automatically.",
           "tracker": "Optional. A person or a tracker (GPS, tag) shows where it is on a map. Its picture is used if you add no photo.",
-          "photo": "Leave empty to keep the current photo."
+          "photo": "Leave empty to keep the current photo.",
+          "full_range": "Optional, with a battery: the distance you really get from a full charge.",
+          "front_pressure_sensor": "Optional. A TPMS sensor. Its temperature and battery are found automatically.",
+          "front_target": "Cold, from the manual or the vehicle's label. Empty: no pressure alert."
         }
       }
     },
@@ -113,6 +129,12 @@
         "gear": "Gear",
         "other": "Other"
       }
+    },
+    "wheel": {
+      "options": {
+        "front": "Front",
+        "rear": "Rear"
+      }
     }
   },
   "entity": {
@@ -149,11 +171,29 @@
           "home": "Home",
           "not_home": "Away"
         }
+      },
+      "year_distance": {
+        "name": "Distance this year"
+      },
+      "cost_per_km": {
+        "name": "Cost per kilometre"
+      },
+      "range": {
+        "name": "Estimated range"
+      },
+      "front_tyre": {
+        "name": "Front tyre"
+      },
+      "rear_tyre": {
+        "name": "Rear tyre"
       }
     },
     "binary_sensor": {
       "to_do": {
         "name": "Maintenance due"
+      },
+      "tyre_problem": {
+        "name": "Check tyres"
       }
     },
     "button": {
@@ -212,11 +252,89 @@
           "description": "Today if empty."
         }
       }
+    },
+    "remove_note": {
+      "name": "Remove a log line",
+      "description": "Deletes an expense or a note.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The logbook to update."
+        },
+        "note_id": {
+          "name": "Identifier",
+          "description": "Given by \"Read the logbooks\"."
+        }
+      }
+    },
+    "mark_done": {
+      "name": "Mark a reminder as done",
+      "description": "Same as the \"Done\" button.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The logbook to update."
+        },
+        "reminder": {
+          "name": "Reminder",
+          "description": "Its name, for example \"Tyres\"."
+        }
+      }
+    },
+    "set_odometer": {
+      "name": "Set the odometer",
+      "description": "Corrects the odometer with the real reading.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The logbook to update."
+        },
+        "odometer": {
+          "name": "Odometer",
+          "description": "In kilometres."
+        }
+      }
+    },
+    "set_tyre_pressure": {
+      "name": "Record a tyre pressure",
+      "description": "Reading from the app or a gauge.",
+      "fields": {
+        "device_id": {
+          "name": "Vehicle",
+          "description": "The logbook to update."
+        },
+        "wheel": {
+          "name": "Wheel",
+          "description": "Front or rear."
+        },
+        "pressure": {
+          "name": "Pressure",
+          "description": "In bar."
+        },
+        "temperature": {
+          "name": "Temperature",
+          "description": "In degrees Celsius. Used to detect slow leaks."
+        },
+        "battery": {
+          "name": "Sensor battery",
+          "description": "Percentage."
+        }
+      }
+    },
+    "get_vehicles": {
+      "name": "Read the logbooks",
+      "description": "Returns every vehicle: distance, tyres, reminders and log."
     }
   },
   "exceptions": {
     "unknown_vehicle": {
       "message": "Vehicle not found."
+    },
+    "unknown_note": {
+      "message": "Log line not found."
+    },
+    "unknown_reminder": {
+      "message": "Reminder not found."
     }
   }
 }

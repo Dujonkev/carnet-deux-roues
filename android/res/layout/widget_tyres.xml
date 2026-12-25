@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clipToOutline="true" android:background="@drawable/w_card" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_tyre" android:tint="@color/w_accent" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/name" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Pneus" android:textSize="13.5sp" android:textColor="@color/w_muted" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:layout_weight="1" android:layout_marginStart="6dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="bar" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="10dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Avant" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="1" />
+            <TextView android:id="@+id/front" android:layout_width="match_parent" android:layout_height="34dp" android:text="2,48" android:textSize="27sp" android:textColor="@color/w_text" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="15sp" android:autoSizeMaxTextSize="27sp" />
+            <TextView android:id="@+id/front_state" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bon" android:textSize="12sp" android:textColor="@color/w_text" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Arrière" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="1" />
+            <TextView android:id="@+id/rear" android:layout_width="match_parent" android:layout_height="34dp" android:text="2,60" android:textSize="27sp" android:textColor="@color/w_text" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="15sp" android:autoSizeMaxTextSize="27sp" />
+            <TextView android:id="@+id/rear_state" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bon" android:textSize="12sp" android:textColor="@color/w_text" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/updated" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mesuré à 18:42" android:textSize="12sp" android:textColor="@color/w_muted"  android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>

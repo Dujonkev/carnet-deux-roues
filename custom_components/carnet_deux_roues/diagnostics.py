@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -19,6 +20,10 @@ async def async_get_config_entry_diagnostics(
     return {
         "options": dict(entry.options),
         "book": book,
+        "tyres": {
+            wheel: asdict(tyre) | {"status": vehicle.tyre_status(wheel)}
+            for wheel, tyre in vehicle.tyres.items()
+        },
         "reminders": [
             {
                 "every_km": item.every_km,

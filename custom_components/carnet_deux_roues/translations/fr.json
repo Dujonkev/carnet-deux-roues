@@ -11,12 +11,20 @@
           "distance_sensor": "Capteur de distance",
           "battery_sensor": "Batterie du deux-roues",
           "tracker": "Traceur",
-          "photo": "Photo"
+          "photo": "Photo",
+          "full_range": "Autonomie batterie pleine",
+          "front_pressure_sensor": "Capteur de pression avant",
+          "front_target": "Pression visée à l'avant",
+          "rear_pressure_sensor": "Capteur de pression arrière",
+          "rear_target": "Pression visée à l'arrière"
         },
         "data_description": {
           "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul.",
           "tracker": "Facultatif. Une personne ou un traceur (GPS, balise) montre où il se trouve sur une carte. Son image est utilisée si tu n'ajoutes pas de photo.",
-          "photo": "Facultatif. JPEG, PNG ou WebP. Elle est réduite et sa position GPS est effacée."
+          "photo": "Facultatif. JPEG, PNG ou WebP. Elle est réduite et sa position GPS est effacée.",
+          "full_range": "Facultatif, avec une batterie : la distance que tu fais vraiment avec une charge complète.",
+          "front_pressure_sensor": "Facultatif. Un capteur TPMS. Sa température et sa pile sont trouvées toutes seules.",
+          "front_target": "À froid, d'après le manuel ou l'étiquette du deux-roues. Vide : pas d'alerte de pression."
         }
       }
     },
@@ -34,12 +42,20 @@
           "battery_sensor": "Batterie du deux-roues",
           "tracker": "Traceur",
           "photo": "Photo",
-          "remove_photo": "Retirer la photo"
+          "remove_photo": "Retirer la photo",
+          "full_range": "Autonomie batterie pleine",
+          "front_pressure_sensor": "Capteur de pression avant",
+          "front_target": "Pression visée à l'avant",
+          "rear_pressure_sensor": "Capteur de pression arrière",
+          "rear_target": "Pression visée à l'arrière"
         },
         "data_description": {
           "distance_sensor": "Facultatif. Un compteur total ou journalier (Ma tournée, traceur GPS, compteur connecté) fait avancer le kilométrage tout seul.",
           "tracker": "Facultatif. Une personne ou un traceur (GPS, balise) montre où il se trouve sur une carte. Son image est utilisée si tu n'ajoutes pas de photo.",
-          "photo": "Laisse vide pour garder la photo actuelle."
+          "photo": "Laisse vide pour garder la photo actuelle.",
+          "full_range": "Facultatif, avec une batterie : la distance que tu fais vraiment avec une charge complète.",
+          "front_pressure_sensor": "Facultatif. Un capteur TPMS. Sa température et sa pile sont trouvées toutes seules.",
+          "front_target": "À froid, d'après le manuel ou l'étiquette du deux-roues. Vide : pas d'alerte de pression."
         }
       }
     },
@@ -113,6 +129,12 @@
         "gear": "Équipement",
         "other": "Autre"
       }
+    },
+    "wheel": {
+      "options": {
+        "front": "Avant",
+        "rear": "Arrière"
+      }
     }
   },
   "entity": {
@@ -149,11 +171,29 @@
           "home": "Maison",
           "not_home": "Absent"
         }
+      },
+      "year_distance": {
+        "name": "Kilomètres cette année"
+      },
+      "cost_per_km": {
+        "name": "Coût au kilomètre"
+      },
+      "range": {
+        "name": "Autonomie estimée"
+      },
+      "front_tyre": {
+        "name": "Pneu avant"
+      },
+      "rear_tyre": {
+        "name": "Pneu arrière"
       }
     },
     "binary_sensor": {
       "to_do": {
         "name": "Entretien à prévoir"
+      },
+      "tyre_problem": {
+        "name": "Pneus à vérifier"
       }
     },
     "button": {
@@ -212,11 +252,89 @@
           "description": "Aujourd'hui si vide."
         }
       }
+    },
+    "remove_note": {
+      "name": "Retirer une ligne du journal",
+      "description": "Efface une dépense ou une note.",
+      "fields": {
+        "device_id": {
+          "name": "Deux-roues",
+          "description": "Le carnet à modifier."
+        },
+        "note_id": {
+          "name": "Identifiant",
+          "description": "Donné par « Lire les carnets »."
+        }
+      }
+    },
+    "mark_done": {
+      "name": "Marquer une échéance comme faite",
+      "description": "Comme le bouton « Fait ».",
+      "fields": {
+        "device_id": {
+          "name": "Deux-roues",
+          "description": "Le carnet à modifier."
+        },
+        "reminder": {
+          "name": "Échéance",
+          "description": "Son nom, par exemple « Pneus »."
+        }
+      }
+    },
+    "set_odometer": {
+      "name": "Relever le compteur",
+      "description": "Corrige le kilométrage avec celui du vrai compteur.",
+      "fields": {
+        "device_id": {
+          "name": "Deux-roues",
+          "description": "Le carnet à modifier."
+        },
+        "odometer": {
+          "name": "Kilométrage",
+          "description": "En kilomètres."
+        }
+      }
+    },
+    "set_tyre_pressure": {
+      "name": "Noter la pression d'un pneu",
+      "description": "Mesure de l'appli ou d'un manomètre.",
+      "fields": {
+        "device_id": {
+          "name": "Deux-roues",
+          "description": "Le carnet à modifier."
+        },
+        "wheel": {
+          "name": "Roue",
+          "description": "Avant ou arrière."
+        },
+        "pressure": {
+          "name": "Pression",
+          "description": "En bars."
+        },
+        "temperature": {
+          "name": "Température",
+          "description": "En degrés Celsius. Sert à reconnaître une fuite lente."
+        },
+        "battery": {
+          "name": "Pile du capteur",
+          "description": "En pourcentage."
+        }
+      }
+    },
+    "get_vehicles": {
+      "name": "Lire les carnets",
+      "description": "Renvoie tous les deux-roues : kilomètres, pneus, échéances et journal."
     }
   },
   "exceptions": {
     "unknown_vehicle": {
       "message": "Deux-roues introuvable."
+    },
+    "unknown_note": {
+      "message": "Ligne du journal introuvable."
+    },
+    "unknown_reminder": {
+      "message": "Échéance introuvable."
     }
   }
 }

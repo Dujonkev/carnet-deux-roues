@@ -55,6 +55,40 @@ Les deux sont facultatifs. Choisis-les à l'ajout, ou plus tard dans **Paramètr
 
 La position est aussi fraîche que ton traceur : une balise peut avoir plusieurs heures de retard. Ne compte pas dessus comme antivol.
 
+## 🛞 Pression des pneus
+
+<p align="center"><img src="docs/pneus.png" alt="Carte avec les pneus avant et arrière, et les kilomètres par mois" width="420"></p>
+
+Dans **Paramètres → Appareils et services → Carnet deux-roues → ⚙️**, choisis le capteur de pression de chaque roue et la **pression visée à froid**, celle du manuel ou de l'étiquette du deux-roues. La température et la pile du capteur sont trouvées toutes seules.
+
+N'importe quel capteur `pressure` convient, par exemple un TPMS Bluetooth avec [TPMS_BLE](https://github.com/bkbilly/tpms_ble).
+
+- **Hors de portée ?** Un TPMS s'endort et n'est vu que près d'un récepteur Bluetooth. Le carnet garde la dernière mesure et sa date.
+- **Loin de chez toi ?** [L'appli Android](#-application-android) lit les capteurs TPMSII avec le Bluetooth du téléphone. Tu peux aussi saisir la pression lue au manomètre.
+
+| État | Quand |
+|---|---|
+| Trop bas | Sous 85 % de la pression visée |
+| Trop haut | Au-dessus de 125 % (un pneu chauffe et monte en roulant) |
+| Fuite lente ? | Perd 0,1 bar par semaine ou plus, à température égale (il faut 3 mesures sur 5 jours) |
+
+Sans pression visée, seule la fuite lente est signalée. Le blueprint [`alerte_pneus.yaml`](blueprints/automation/carnet_deux_roues/alerte_pneus.yaml) te prévient.
+
+⚠️ C'est une aide : une mesure peut être ancienne ou fausse. Contrôle tes pneus au manomètre.
+
+## 📱 Application Android
+
+<p align="center"><img src="docs/appli.png" alt="Application Android : accueil, pneus, entretien et journal" width="820"></p>
+
+- Tous tes deux-roues : compteur, échéances, dépenses, kilomètres par mois, itinéraire
+- **Lecture directe des capteurs TPMSII**, envoyée au carnet
+- Relevé du compteur, bouton « Fait », dépenses, export du journal en CSV
+- **Deux widgets** pour l'écran d'accueil : le deux-roues, et la pression des pneus
+
+<p align="center"><img src="docs/appli-widgets.png" alt="Widgets : mon deux-roues et pression des pneus" width="620"></p>
+
+Télécharge `CarnetDeuxRoues-….apk` dans la [dernière version](https://github.com/Dujonkev/carnet-deux-roues/releases/latest). Il faut Android 8 ou plus récent, et une adresse **HTTPS** pour Home Assistant. [Installation et vie privée](android/README.md).
+
 ## 🔧 Les échéances
 
 Chaque échéance dépend des **kilomètres**, de la **date**, ou des deux : la première limite atteinte compte. Ajoute les tiennes (contrôle technique, chaîne, batterie…) avec **Ajouter une échéance**.
@@ -78,6 +112,11 @@ Le bouton **Fait** repart d'aujourd'hui et du kilométrage actuel. Pour une éch
 | `button` **… : fait** | Un par échéance |
 | `binary_sensor` **Entretien à prévoir** | Allumé dès qu'une échéance approche |
 | `sensor` **Dépenses de l'année** | Le total, avec les 20 dernières lignes du journal |
+| `sensor` **Pneu avant**, **Pneu arrière** | Dernière pression connue, avec `status`, `target`, `measured_at`, `temperature`, `loss_per_week` |
+| `binary_sensor` **Pneus à vérifier** | Allumé si un pneu est trop bas, trop haut ou perd de l'air |
+| `sensor` **Kilomètres cette année** | Avec les 12 derniers mois en attribut |
+| `sensor` **Coût au kilomètre** | Dépenses de l'année ÷ kilomètres de l'année, à partir de 100 km |
+| `sensor` **Autonomie estimée** | Si tu as choisi une batterie et l'autonomie d'une batterie pleine |
 | `sensor` **Batterie** | Si tu as choisi un capteur |
 | `sensor` **Position** | Si tu as choisi un traceur : la zone où il se trouve |
 | `image` **Photo** | Si tu as ajouté une photo |
@@ -127,6 +166,16 @@ data:
   distance: 4.2 # km
 ```
 
+## 🧰 Autres actions
+
+| Action | Rôle |
+|---|---|
+| `carnet_deux_roues.set_tyre_pressure` | Note une pression (`wheel` : `front` ou `rear`, `pressure` en bars) |
+| `carnet_deux_roues.set_odometer` | Corrige le compteur |
+| `carnet_deux_roues.mark_done` | Comme le bouton « Fait » (`reminder` : le nom de l'échéance) |
+| `carnet_deux_roues.remove_note` | Efface une ligne du journal |
+| `carnet_deux_roues.get_vehicles` | Renvoie tous les carnets |
+
 ## 🔔 Être prévenu
 
 Importe le blueprint [`rappel_entretien.yaml`](blueprints/automation/carnet_deux_roues/rappel_entretien.yaml) (**Paramètres → Automatisations → Blueprints → Importer**), choisis tes échéances, puis l'action :
@@ -148,7 +197,7 @@ Le carnet est un pense-bête : il ne remplace ni le manuel, ni un contrôle des 
 
 ## 🇬🇧 English
 
-A logbook for your scooter, motorbike, bicycle or kick scooter. The odometer can follow any distance sensor (total or daily counter). Reminders depend on distance, date, or both, with an expected date based on your riding pace, and a Done button. Default intervals are only starting points: check your vehicle's manual. Add a photo and a tracker to see it on a map, with directions. Expenses, a dashboard card and a reminder blueprint are included. Data stays in Home Assistant (only map tiles are downloaded), configured from the UI, English and French.
+A logbook for your scooter, motorbike, bicycle or kick scooter. The odometer can follow any distance sensor (total or daily counter). Reminders depend on distance, date, or both, with an expected date based on your riding pace, and a Done button. Default intervals are only starting points: check your vehicle's manual. Add a photo and a tracker to see it on a map, with directions. Tyre pressures from any TPMS sensor keep their last reading, with low pressure and slow leak detection. An Android app (French) reads TPMSII sensors over Bluetooth and has two widgets. Expenses, a dashboard card and a reminder blueprint are included. Data stays in Home Assistant (only map tiles are downloaded), configured from the UI, English and French.
 
 ## Licence
 

@@ -1,8 +1,8 @@
 """Compteur, échéances et dépenses."""
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
-from custom_components.carnet_deux_roues.model import Logbook, Reminder, Status, add_months
+from custom_components.carnet_deux_roues.model import Logbook, Reminder, Status, Tyre, add_months
 
 DAY = date(2026, 12, 25)
 
@@ -79,3 +79,66 @@ def test_year_cost():
     book.note(date(2026, 1, 2), "energy", "Recharge", 2)
     assert book.year_cost(DAY) == 27.5
     assert [line["text"] for line in book.log] == ["Freins", "Recharge", "Pneu"]
+
+
+def _fill(tyre, values, start=1, step=2):
+    for index, (pressure, temperature) in enumerate(values):
+        when = datetime(2026, 12, start + index * step, 8, tzinfo=UTC)
+        assert tyre.read(pressure, when, temperature)
+
+
+def test_tyre_status() -> None:
+    """Trop bas, bon, trop haut, et rien sans pression visée."""
+    tyre = Tyre()
+    assert tyre.status(2.5) is None
+    for day, (pressure, status) in enumerate(((2.5, "ok"), (2.1, "low"), (3.2, "high")), 1):
+        tyre.read(pressure, datetime(2026, 12, day, 8, tzinfo=UTC), 20)
+        assert tyre.status(2.5) == status
+        assert tyre.status(None) is None
+
+
+def test_slow_leak_ignores_the_cold() -> None:
+    """Une nuit froide fait baisser la pression sans fuite ; une vraie perte se voit."""
+    cold = Tyre()
+    _fill(cold, [(2.5, 20), (2.38, 10), (2.26, 0), (2.5, 20)])
+    assert cold.loss_per_week < 0.05
+    assert cold.status(2.5) == "ok"
+    leak = Tyre()
+    _fill(leak, [(2.5, 20), (2.45, 20), (2.4, 20), (2.35, 20)])
+    assert 0.17 <= leak.loss_per_week <= 0.18
+    assert leak.status(2.5) == "leak"
+    # Regonflé : on repart de zéro.
+    leak.read(2.6, datetime(2026, 12, 9, 8, tzinfo=UTC), 20)
+    assert leak.loss_per_week is None
+    # Un peu d'air retiré exprès n'est pas une fuite.
+    leak.read(2.4, datetime(2026, 12, 10, 8, tzinfo=UTC), 20)
+    assert len(leak.days) == 1
+
+
+def test_tyre_keeps_the_date_of_an_old_reading() -> None:
+    """La même mesure relue après un redémarrage garde sa date."""
+    tyre = Tyre()
+    first = datetime(2026, 12, 1, 8, tzinfo=UTC)
+    assert tyre.read(2.5, first, 20, 90)
+    assert not tyre.read(2.5, first + timedelta(days=3), 20, 90)
+    assert not tyre.read(2.4, first - timedelta(days=1), 20)
+    assert tyre.measured == first.isoformat()
+
+
+def test_year_months_and_cost() -> None:
+    """Totaux de l'année, douze mois, coût au kilomètre, ligne retirée."""
+    book = Logbook()
+    book.ride(200, date(2025, 12, 31))
+    book.ride(80, date(2026, 1, 5))
+    today = date(2026, 12, 25)
+    book.note(today, "energy", "Recharge", 10)
+    assert book.cost_per_km(today) is None
+    book.ride(120, today)
+    assert book.year_km(today) == 200
+    assert book.cost_per_km(today) == 0.05
+    months = book.months(today)
+    assert list(months)[0] == "2026-01" and list(months)[-1] == "2026-12" and len(months) == 12
+    assert months["2026-01"] == 80
+    assert not book.remove_note("x")
+    assert book.remove_note(book.log[0]["id"])
+    assert book.year_cost(today) == 0

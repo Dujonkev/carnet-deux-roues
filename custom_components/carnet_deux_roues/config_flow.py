@@ -23,11 +23,16 @@ from .const import (
     CONF_BATTERY,
     CONF_EVERY_KM,
     CONF_EVERY_MONTHS,
+    CONF_FRONT_SENSOR,
+    CONF_FRONT_TARGET,
+    CONF_FULL_RANGE,
     CONF_KIND,
     CONF_LAST_DATE,
     CONF_LAST_KM,
     CONF_ODOMETER,
     CONF_PHOTO,
+    CONF_REAR_SENSOR,
+    CONF_REAR_TARGET,
     CONF_REMOVE_PHOTO,
     CONF_SOURCE,
     CONF_TRACKER,
@@ -66,10 +71,14 @@ PRESETS: dict[str, tuple[tuple[str, str, int, int], ...]] = {
 }
 
 
-def _number(high: float, unit: str) -> selector.NumberSelector:
+def _number(high: float, unit: str, step: float = 1) -> selector.NumberSelector:
     return selector.NumberSelector(
         selector.NumberSelectorConfig(
-            min=0, max=high, step=1, unit_of_measurement=unit, mode=selector.NumberSelectorMode.BOX
+            min=0,
+            max=high,
+            step=step,
+            unit_of_measurement=unit,
+            mode=selector.NumberSelectorMode.BOX,
         )
     )
 
@@ -79,6 +88,9 @@ KIND = selector.SelectSelector(
         options=[KIND_ELECTRIC, KIND_FUEL, KIND_BIKE], translation_key="kind"
     )
 )
+TYRE_SENSOR = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain="sensor", device_class="pressure")
+)
 SOURCES: dict[vol.Marker, Any] = {
     vol.Optional(CONF_SOURCE): selector.EntitySelector(
         selector.EntitySelectorConfig(domain="sensor", device_class="distance")
@@ -86,6 +98,11 @@ SOURCES: dict[vol.Marker, Any] = {
     vol.Optional(CONF_BATTERY): selector.EntitySelector(
         selector.EntitySelectorConfig(domain="sensor", device_class="battery")
     ),
+    vol.Optional(CONF_FULL_RANGE): _number(1000, "km"),
+    vol.Optional(CONF_FRONT_SENSOR): TYRE_SENSOR,
+    vol.Optional(CONF_FRONT_TARGET): _number(10, "bar", 0.05),
+    vol.Optional(CONF_REAR_SENSOR): TYRE_SENSOR,
+    vol.Optional(CONF_REAR_TARGET): _number(10, "bar", 0.05),
     vol.Optional(CONF_TRACKER): selector.EntitySelector(
         selector.EntitySelectorConfig(domain=["person", "device_tracker"])
     ),

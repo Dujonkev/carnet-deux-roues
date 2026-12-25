@@ -42,3 +42,81 @@ add_note:
     date:
       selector:
         date:
+remove_note:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: carnet_deux_roues
+    note_id:
+      required: true
+      selector:
+        text:
+mark_done:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: carnet_deux_roues
+    reminder:
+      required: true
+      example: Pneus
+      selector:
+        text:
+set_odometer:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: carnet_deux_roues
+    odometer:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 999999
+          step: any
+          unit_of_measurement: "km"
+          mode: box
+set_tyre_pressure:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: carnet_deux_roues
+    wheel:
+      required: true
+      selector:
+        select:
+          options: [front, rear]
+          translation_key: wheel
+    pressure:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 15
+          step: 0.01
+          unit_of_measurement: "bar"
+          mode: box
+    temperature:
+      selector:
+        number:
+          min: -50
+          max: 150
+          step: 0.1
+          unit_of_measurement: "°C"
+          mode: box
+    battery:
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: box
+get_vehicles:

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:clipToOutline="true" android:background="@drawable/w_hero" android:paddingStart="16dp" android:paddingTop="8dp" android:paddingEnd="10dp" android:paddingBottom="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_two_wheeler" android:tint="#FFFFFFFF" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/name" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Mon deux-roues" android:textSize="14.5sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:layout_weight="1" android:layout_marginStart="8dp" />
+        <TextView android:id="@+id/updated" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18:42" android:textSize="12sp" android:textColor="#E6FFFFFF"  android:maxLines="1" android:ellipsize="end" />
+        <ImageView android:id="@+id/refresh" android:layout_width="36dp" android:layout_height="36dp" android:padding="9dp" android:src="@drawable/ic_refresh" android:tint="#FFFFFFFF" android:background="@drawable/w_touch" android:contentDescription="Actualiser" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:paddingEnd="6dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/odometer" android:layout_width="match_parent" android:layout_height="34dp" android:text="10 432 km" android:textSize="28sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="28sp" />
+            <TextView android:id="@+id/month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="412 km ce mois-ci" android:textSize="12.5sp" android:textColor="#E6FFFFFF"  android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tyres" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:background="@drawable/w_soft" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_marginStart="10dp">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginEnd="14dp">
+                <TextView android:id="@+id/front" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2,48" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="avant" android:textSize="12sp" android:textColor="#E6FFFFFF" android:maxLines="1" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/rear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2,60" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="arrière" android:textSize="12sp" android:textColor="#E6FFFFFF" android:maxLines="1" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingEnd="6dp">
+        <TextView android:id="@+id/due" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Révision" android:textSize="13.5sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="8dp" />
+        <TextView android:id="@+id/due_left" android:layout_width="0dp" android:layout_height="wrap_content" android:text="reste 250 km" android:textSize="12.5sp" android:textColor="#E6FFFFFF"  android:maxLines="1" android:ellipsize="end" android:layout_weight="1" android:gravity="end" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/due_wear" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="7dp" android:layout_marginTop="6dp" android:layout_marginEnd="6dp" android:max="100" android:progress="70" android:progressDrawable="@drawable/w_progress_hero" />
+</LinearLayout>

@@ -1,15 +1,18 @@
 """L'intégration dans Home Assistant."""
 
 from contextlib import nullcontext
+import json
 from unittest.mock import patch
 
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.setup import async_setup_component
 from PIL import Image
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 import voluptuous as vol
 
 from custom_components.carnet_deux_roues.const import DOMAIN
@@ -242,3 +245,116 @@ async def test_add_distance(hass: HomeAssistant, entry) -> None:
     assert float(hass.states.get("sensor.vs1_kilometres_ce_mois_ci").state) == 4.2
     with pytest.raises(vol.Invalid):
         await ride(5000)
+
+
+async def test_tpms(hass: HomeAssistant, entry, freezer) -> None:
+    """Un capteur TPMS hors de portée garde sa dernière mesure, même après un redémarrage."""
+    other = MockConfigEntry(domain="tpms_ble")
+    other.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("tpms_ble", "8a55")}
+    )
+    ids = {}
+    for kind in ("pressure", "temperature", "battery"):
+        ids[kind] = (
+            er.async_get(hass)
+            .async_get_or_create(
+                "sensor", "tpms_ble", kind, device_id=device.id, original_device_class=kind
+            )
+            .entity_id
+        )
+    hass.states.async_set(ids["temperature"], "68", {"unit_of_measurement": "°F"})
+    hass.states.async_set(ids["battery"], "85")
+    hass.states.async_set(ids["pressure"], "36.26", {"unit_of_measurement": "psi"})
+    await _options(
+        hass,
+        entry,
+        {"kind": "electric", "front_pressure_sensor": ids["pressure"], "front_target": 2.5},
+    )
+    tyre = hass.states.get("sensor.vs1_pneu_avant")
+    assert float(tyre.state) == 2.5
+    assert tyre.attributes["status"] == "ok"
+    assert tyre.attributes["temperature"] == 20
+    assert tyre.attributes["sensor_battery"] == 85
+    assert hass.states.get("sensor.vs1_pneu_arriere") is None
+    measured = tyre.attributes["measured_at"]
+
+    freezer.tick(3600)
+    for item in ids.values():
+        hass.states.async_set(item, "unavailable")
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    tyre = hass.states.get("sensor.vs1_pneu_avant")
+    assert float(tyre.state) == 2.5
+    assert tyre.attributes["measured_at"] == measured
+    assert hass.states.get("binary_sensor.vs1_pneus_a_verifier").state == "off"
+
+    hass.states.async_set(ids["pressure"], "180", {"unit_of_measurement": "kPa"})
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.vs1_pneu_avant").state) == 1.8
+    problem = hass.states.get("binary_sensor.vs1_pneus_a_verifier")
+    assert problem.state == "on"
+    assert problem.attributes["tyres"] == {"front": "low"}
+
+
+async def test_app_actions(hass: HomeAssistant, entry) -> None:
+    """Ce que fait l'appli : lire, noter un pneu, cocher une échéance, corriger, effacer."""
+    device = er.async_get(hass).async_get("sensor.vs1_kilometrage").device_id
+
+    async def call(action, **data):
+        await hass.services.async_call(DOMAIN, action, {"device_id": device, **data}, blocking=True)
+        await hass.async_block_till_done()
+
+    async def read():
+        answer = await hass.services.async_call(
+            DOMAIN, "get_vehicles", {}, blocking=True, return_response=True
+        )
+        json.dumps(answer)
+        return answer["vehicles"][0]
+
+    assert (await read())["tyres"] == {}
+    await call("set_tyre_pressure", wheel="rear", pressure=2.31, temperature=18, battery=80)
+    # Les entités du pneu apparaissent à la première mesure.
+    assert float(hass.states.get("sensor.vs1_pneu_arriere").state) == 2.31
+    await call("add_note", text="Pneu", cost=60)
+    await call("set_odometer", odometer=10200)
+    await call("mark_done", reminder="Pneus")
+    data = await read()
+    assert data["device_id"] == device
+    assert data["odometer"] == 10200
+    assert data["tyres"]["rear"]["pressure"] == 2.31
+    assert data["cost_per_km"] == 0.3
+    tyres = next(item for item in data["reminders"] if item["name"] == "Pneus")
+    assert tyres["remaining_km"] == 8000
+    paid = next(line for line in data["log"] if line["cost"] == 60)
+    await call("remove_note", note_id=paid["id"])
+    assert (await read())["year_cost"] == 0
+    for action, wrong in (("remove_note", {"note_id": "x"}), ("mark_done", {"reminder": "x"})):
+        with pytest.raises(ServiceValidationError):
+            await call(action, **wrong)
+
+
+async def test_range(hass: HomeAssistant, entry) -> None:
+    """L'autonomie suit la charge."""
+    hass.states.async_set("sensor.battery", "50")
+    await _options(
+        hass, entry, {"kind": "electric", "battery_sensor": "sensor.battery", "full_range": 90}
+    )
+    assert float(hass.states.get("sensor.vs1_autonomie_estimee").state) == 45
+
+
+async def test_rest_api(hass: HomeAssistant, entry, hass_client) -> None:
+    """L'appli passe par l'API REST : une lecture, une écriture, une valeur refusée."""
+    assert await async_setup_component(hass, "api", {})
+    client = await hass_client()
+    url = f"/api/services/{DOMAIN}"
+    answer = await client.post(f"{url}/get_vehicles?return_response", json={})
+    assert answer.status == 200
+    vehicle = (await answer.json())["service_response"]["vehicles"][0]
+    body = {"device_id": vehicle["device_id"], "wheel": "front", "pressure": 2.4}
+    assert (await client.post(f"{url}/set_tyre_pressure", json=body)).status == 200
+    refused = await client.post(f"{url}/set_tyre_pressure", json=body | {"pressure": 40})
+    assert refused.status == 400
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.vs1_pneu_avant").state) == 2.4
