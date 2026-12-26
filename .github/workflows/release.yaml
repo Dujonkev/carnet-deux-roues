@@ -63,7 +63,8 @@ jobs:
             echo "::warning::Secret ANDROID_KEYSTORE_BASE64 absent : APK non joint à la release (voir android/README.md)."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "$KEYSTORE_BASE64" | base64 -d > android/carnet.keystore
+            # Espaces, retours Windows ou BOM ajoutés au collage : ignorés.
+            printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > android/carnet.keystore
           fi
       - name: Compiler l'APK signé
         if: steps.key.outputs.skip != 'true'

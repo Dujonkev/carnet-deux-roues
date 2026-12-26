@@ -68,3 +68,27 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
       - name: Compiler l'APK (clé jetable)
         run: android/build.sh
+
+  # À lancer à la main (Actions → Validate → Run workflow) avant de publier.
+  signature:
+    name: Clé de signature
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier que les secrets donnent bien la clé des APK publiés
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          EMPREINTE: "87:1C:8E:5E:EB:37:5E:7D:91:03:42:57:91:B6:33:72:DE:50:92:D7:E5:28:93:A1:10:82:6E:99:AF:CE:5F:93"
+        run: |
+          KEY="$RUNNER_TEMP/carnet.keystore"
+          if ! printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$KEY" 2>/dev/null; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 n'est pas du base64 valide : recolle tout le fichier texte."
+            exit 1
+          fi
+          if ! LISTE=$(keytool -list -v -keystore "$KEY" -storepass:env KEYSTORE_PASSWORD -alias carnet 2>/dev/null); then
+            echo "::error::La clé ne s'ouvre pas : clé incomplète ou ANDROID_KEYSTORE_PASSWORD incorrect."
+            exit 1
+          fi
+          grep -qF "$EMPREINTE" <<< "$LISTE" || { echo "::error::Ce n'est pas la clé qui signe les APK publiés."; exit 1; }
+          echo "Clé de signature correcte."
