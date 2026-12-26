@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="fr.djangohome.carnet"
-    android:versionCode="1"
-    android:versionName="1.0.0">
+    package="fr.djangohome.carnet">
+    <!-- Le numéro de version est ajouté par build.sh : c'est celui de l'intégration. -->
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
 

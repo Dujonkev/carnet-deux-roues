@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.3.1 (26 décembre 2026)
+
+- Application Android : elle porte maintenant le même numéro que l'intégration. Obtainium ne propose plus la même mise à jour en boucle
+
 ## 1.3.0 (26 décembre 2026)
 
 - **Pression des pneus** avec un capteur TPMS : dernière mesure gardée quand le capteur dort, alerte trop bas ou trop haut, détection d'une fuite lente malgré le froid
