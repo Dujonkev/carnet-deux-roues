@@ -4,6 +4,8 @@ blueprint:
     Prévient quand une échéance approche, puis quand elle est dépassée.
     Une seule automatisation suffit pour toutes les échéances choisies.
   domain: automation
+  homeassistant:
+    min_version: 2024.12.0
   source_url: https://github.com/Dujonkev/carnet-deux-roues/blob/main/blueprints/automation/carnet_deux_roues/rappel_entretien.yaml
   input:
     echeances:

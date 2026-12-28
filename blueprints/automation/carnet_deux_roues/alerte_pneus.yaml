@@ -4,6 +4,8 @@ blueprint:
     Prévient quand un pneu est trop bas, trop haut ou perd de l'air lentement.
     Demande un capteur TPMS ou des mesures envoyées par l'appli, et une pression visée.
   domain: automation
+  homeassistant:
+    min_version: 2024.12.0
   source_url: https://github.com/Dujonkev/carnet-deux-roues/blob/main/blueprints/automation/carnet_deux_roues/alerte_pneus.yaml
   input:
     pneus:
