@@ -263,7 +263,7 @@ class CarnetCard extends DjCard {
   extra() { const s = this.tracker; return s ? s.state + s.last_updated : ""; }
   get photo() {
     const url = this.st("image.photo")?.attributes.entity_picture || this.tracker?.attributes.entity_picture;
-    return url && (this._hass.hassUrl ? this._hass.hassUrl(url) : url);
+    return url && (this._hass?.hassUrl ? this._hass.hassUrl(url) : url);
   }
 
   set hass(hass) { super.hass = hass; if (this._leaflet) this._leaflet.hass = hass; }

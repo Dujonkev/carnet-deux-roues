@@ -140,7 +140,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     def get_vehicles(call: ServiceCall) -> ServiceResponse:
         registry, found = dr.async_get(hass), []
         for entry in hass.config_entries.async_loaded_entries(DOMAIN):
-            device = registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+            device = _own_device(registry, entry.entry_id)
             if device:
                 found.append({"device_id": device.id, **entry.runtime_data.summary()})
         return {"vehicles": found}
@@ -166,9 +166,26 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+def _own_device(registry: dr.DeviceRegistry, entry_id: str) -> dr.DeviceEntry | None:
+    """Appareil du carnet, sans l'API `async_get_device` dépréciée en HA 2027.1."""
+    identifier = (DOMAIN, entry_id)
+    if hasattr(registry, "async_get_device_by_identifier"):
+        return registry.async_get_device_by_identifier(identifier, entry_id)
+    return registry.async_get_device(identifiers={identifier})
+
+
+def _device_entry_ids(device: dr.DeviceEntry | None) -> tuple[str, ...]:
+    """Entrées de configuration d'un appareil (une seule depuis HA 2027.1)."""
+    if device is None:
+        return ()
+    if (entry_id := getattr(device, "config_entry_id", None)) is not None:
+        return (entry_id,)
+    return tuple(device.config_entries)
+
+
 def _vehicle(hass: HomeAssistant, device_id: str) -> Vehicle:
     device = dr.async_get(hass).async_get(device_id)
-    for entry_id in device.config_entries if device else ():
+    for entry_id in _device_entry_ids(device):
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry and entry.domain == DOMAIN and entry.state is ConfigEntryState.LOADED:
             return entry.runtime_data
