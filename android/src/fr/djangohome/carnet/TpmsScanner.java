@@ -37,11 +37,14 @@ final class TpmsScanner {
         public void onScanResult(int type, ScanResult result) {
             ScanRecord record = result.getScanRecord();
             Tpms t = record == null ? null : Tpms.parse(result.getDevice().getAddress(), record.getManufacturerSpecificData(Tpms.COMPANY));
-            if (t != null && scanner != null) listener.found(t);
+            if (t == null) return;
+            ui.post(() -> { if (scanner != null) listener.found(t); });
         }
 
         @Override
-        public void onScanFailed(int code) { stop("Le Bluetooth n'a pas répondu (erreur " + code + "). Coupe-le puis rallume-le."); }
+        public void onScanFailed(int code) {
+            ui.post(() -> stop("Le Bluetooth n'a pas répondu (erreur " + code + "). Coupe-le puis rallume-le."));
+        }
     };
 
     TpmsScanner(Context context, Listener listener) {

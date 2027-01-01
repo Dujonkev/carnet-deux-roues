@@ -37,7 +37,7 @@ final class Api {
     static String token(Context c) { return SecureStore.getString(prefs(c), "token").trim(); }
 
     static boolean configured(Context c) {
-        return url(c).startsWith("https://") && !prefs(c).getString("token", "").isEmpty();
+        return url(c).startsWith("https://") && !token(c).isEmpty();
     }
 
     static JSONObject action(Context c, String name, JSONObject body, boolean answer) throws Exception {
